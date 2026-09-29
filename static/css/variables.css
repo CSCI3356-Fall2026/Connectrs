@@ -1,0 +1,140 @@
+/* FONTS */
+/* Inria Serif: body text and buttons */
+@font-face {
+  font-family: "Inria Serif";
+  src: url("../fonts/InriaSerif/InriaSerif-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inria Serif";
+  src: url("../fonts/InriaSerif/InriaSerif-LightItalic.ttf") format("truetype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inria Serif";
+  src: url("../fonts/InriaSerif/InriaSerif-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inria Serif";
+  src: url("../fonts/InriaSerif/InriaSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inria Serif";
+  src: url("../fonts/InriaSerif/InriaSerif-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inria Serif";
+  src: url("../fonts/InriaSerif/InriaSerif-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Iosevka Charon: logo, headings, nav, labels */
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-LightItalic.ttf") format("truetype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-MediumItalic.ttf") format("truetype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Charon";
+  src: url("../fonts/IosevkaCharon/IosevkaCharon-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Core Brand Colors */
+  --color-brand-primary: #88D9CA;   /* mint */
+  --color-brand-secondary: #5D3331; /* deep brown */
+  --color-brand-accent: #BE7D6F;    /* terracotta */
+
+  /* Border / Background / Card */
+  --color-border: #827568;
+  --color-background: #E9E0D7;
+  --color-card: #F6F1EC;
+
+  /* Text */
+  --color-text-primary: #1C2E3B;
+  --color-text-secondary: #586269;
+
+  /* Warning */
+  --color-warning-card: #CFAA5E;
+  --color-warning-text: #785B22;
+
+  /* Error */
+  --color-error: #9B4032;
+
+  --font-body: "Inria Serif", Georgia, "Times New Roman", serif; /* Body Font */
+  --font-display: "Iosevka Charon", "Arial Narrow", sans-serif; /* Header Font */
+}
