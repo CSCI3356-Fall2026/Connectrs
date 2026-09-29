@@ -1,11 +1,15 @@
-<!-- base.html -->
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>{% block title %}My Site{% endblock %}</title>
-    {% block extra_css %}{% endblock %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connectrs</title>
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
 </head>
-
 <body>
     {% include "navbar.html" %}
 
@@ -14,7 +18,5 @@
     </main>
 
     {% include "footer.html" %}
-
-    {% block extra_js %}{% endblock %}
 </body>
 </html>

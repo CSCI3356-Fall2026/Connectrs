@@ -3,19 +3,19 @@
 
         <!-- Logo -->
         <a href="{% url 'home' %}" class="navbar-brand">
-            MySite
+            CONNECTRS
         </a>
 
         <!-- Navigation -->
         <div class="navbar-links">
             <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'events' %}">Events</a>
-            <a href="{% url 'messages' %}">Messages</a>
+            <a href="#">Events</a>
+            <a href="#">Messages</a>
 
             {% if user.is_authenticated %}
-                <a href="{% url 'profile' %}">Profile</a>
+                <a href="#">Profile</a>
             {% else %}
-                <a href="{% url 'login' %}">Login</a>
+                <a href="#">Login</a>
             {% endif %}
         </div>
 
