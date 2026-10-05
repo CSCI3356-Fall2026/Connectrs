@@ -2,21 +2,25 @@
     <div class="navbar-container">
 
         <!-- Logo -->
-        <a href="{% url 'home' %}" class="navbar-brand">
-            CONNECTRS
+        <a href="{% url 'home' %}" class="navbar-brand" aria-label="Connectrs home">
+            <span class="brand-dot"></span>
+            <span class="brand-text">CONNECTRS</span>
+            <span class="brand-diamond"></span>
         </a>
 
         <!-- Navigation -->
         <div class="navbar-links">
-            <a href="{% url 'home' %}">Home</a>
+            <a href="#how-it-works">About</a>
+            <a href="#">Community</a>
             <a href="#">Events</a>
-            <a href="#">Messages</a>
 
             {% if user.is_authenticated %}
                 <a href="#">Profile</a>
             {% else %}
                 <a href="#">Login</a>
             {% endif %}
+
+            <a href="#" class="btn btn-primary btn-nav">Ride Now {% include "arrow.html" %}</a>
         </div>
 
     </div>
