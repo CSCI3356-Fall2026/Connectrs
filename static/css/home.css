@@ -1,0 +1,288 @@
+/* ============ HOME PAGE ============ */
+
+.hero h1,
+.how h2, .how h3,
+.routes h2, .routes h3,
+.faq h2, .faq-item summary,
+.stats-bar,
+.step-num {
+  font-family: var(--font-display);
+}
+
+.section-inner,
+.hero-inner,
+.stats-inner,
+.routes-inner,
+.faq-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-left: var(--page-pad);
+  padding-right: var(--page-pad);
+  box-sizing: border-box;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: var(--color-background);
+  padding: 56px 0 62px;
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.hero h1 {
+  font-size: clamp(44px, 5.6vw, 80px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--color-brand-secondary);
+  margin-bottom: 36px;
+}
+
+.hero-copy p {
+  max-width: 460px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--color-text-primary);
+  margin-bottom: 36px;
+}
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions .btn { font-size: 15px; padding: 18px 24px; }
+
+.hero-image {
+  width: 100%;
+  aspect-ratio: 603 / 501;
+  object-fit: cover;
+  border-radius: 40px;
+  display: block;
+}
+
+/* ---------- Stats bar ---------- */
+.stats-bar {
+  background: var(--color-brand-secondary);
+  color: var(--color-card);
+  font-size: 28px;
+  font-weight: 300;
+}
+.stats-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 31px;
+  padding-bottom: 31px;
+}
+
+/* ---------- How it works ---------- */
+.how {
+  background: var(--color-card);
+  padding: 76px 0 90px;
+}
+.how-arrow {
+  display: block;
+  width: min(432px, 100%);
+  color: var(--color-brand-accent);
+  margin-bottom: 34px;
+}
+.how h2 {
+  font-size: 48px;
+  font-weight: 500;
+  color: var(--color-brand-secondary);
+  margin-bottom: 52px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.step-card {
+  background: var(--color-background);
+  border-radius: 24px 24px 0 0;
+  padding: 24px 24px 56px;
+}
+.step-num {
+  display: block;
+  font-size: 20px;
+  color: var(--color-brand-accent);
+  margin-bottom: 18px;
+}
+.step-card h3 {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--color-brand-secondary);
+  margin-bottom: 26px;
+}
+.step-card p {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Popular routes ---------- */
+.routes {
+  background: var(--color-text-primary);
+  color: #fff;
+  padding: 40px 0 36px;
+}
+.routes-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: 48px;
+  align-items: start;
+}
+.routes-intro { padding-top: 0; }
+.routes h2 {
+  font-size: 48px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.routes-intro p {
+  font-size: 16px;
+  color: var(--color-background);
+  margin-bottom: 28px;
+}
+.routes .btn { font-size: 18px; padding: 18px 24px; }
+
+.route-list { list-style: none; }
+.route {
+  border-top: 1px solid var(--color-text-secondary);
+  padding: 20px 0 22px;
+}
+.route-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.route h3 {
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1.2;
+  color: #fff;
+}
+.route-arrow { padding: 0 4px; }
+.route-meta {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  text-align: right;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.route-meta strong { display: block; font-size: 16px; }
+
+.route-line {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+  color: #fff;
+}
+.route-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  flex-shrink: 0;
+}
+.route-track {
+  flex: 1;
+  height: 2px;
+  background: #fff;
+}
+.route-line .icon-arrow { margin-left: -6px; flex-shrink: 0; }
+
+/* ---------- FAQ ---------- */
+.faq {
+  background: var(--color-background);
+  padding: 100px 0 80px;
+}
+.faq-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: 48px;
+  align-items: start;
+}
+.faq h2 {
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-brand-secondary);
+  margin-bottom: 16px;
+}
+.faq-intro p {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  max-width: 320px;
+}
+.faq-intro a { color: inherit; }
+
+.faq-list { border-top: 1px solid var(--color-border); }
+.faq-item { border-bottom: 1px solid var(--color-border); }
+.faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 26px 0;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--color-brand-secondary);
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline: 3px solid var(--color-brand-primary); outline-offset: 2px; }
+
+/* + / – toggle */
+.faq-toggle {
+  position: relative;
+  width: 14px; height: 14px;
+  flex-shrink: 0;
+  color: var(--color-brand-accent);
+}
+.faq-toggle::before,
+.faq-toggle::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  left: 0; right: 0; top: 6px; height: 2px;
+}
+.faq-toggle::after { transform: rotate(90deg); transition: transform 0.2s ease; }
+.faq-item[open] .faq-toggle::after { transform: rotate(0); }
+
+.faq-item p {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  padding: 0 0 26px;
+  margin-top: -8px;
+}
+.faq-item p strong { color: var(--color-text-primary); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .stats-bar { font-size: 20px; }
+}
+@media (max-width: 800px) {
+  .hero { padding: 32px 0 40px; }
+  .hero-inner,
+  .routes-inner,
+  .faq-inner { grid-template-columns: 1fr; gap: 32px; }
+  .hero-image { border-radius: 24px; }
+  .stats-inner { flex-direction: column; gap: 8px; padding-top: 24px; padding-bottom: 24px; }
+  .stats-bar { font-size: 20px; }
+  .steps { grid-template-columns: 1fr; }
+  .step-card { padding-bottom: 32px; }
+  .how { padding: 56px 0; }
+  .how h2, .routes h2, .faq h2 { font-size: 36px; }
+  .route h3 { font-size: 22px; }
+  .route-head { flex-direction: column; gap: 6px; }
+  .route-meta { text-align: left; }
+  .faq { padding: 56px 0; }
+  .faq-item summary { font-size: 19px; }
+  .navbar-links a.btn-nav { margin-left: 0; }
+}

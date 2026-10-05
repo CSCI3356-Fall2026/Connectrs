@@ -1,5 +1,106 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
-    <h1>Welcome to Connectrs</h1>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <h1>Ubers too expensive? Split it with a BC student.</h1>
+      <p>
+        Whether it’s a $60 ride to Logan or a weekly shopping trip,
+        Connectrs makes rideshares hassle-free with a system that
+        is safe and trustworthy.
+      </p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary">Find a ride {% include "arrow.html" %}</a>
+        <a href="#" class="btn btn-secondary">Post a ride {% include "arrow.html" %}</a>
+      </div>
+    </div>
+
+    <img class="hero-image"
+         src="{% static 'images/hero-gasson.jpg' %}"
+         alt="Gasson Hall at Boston College framed by autumn trees">
+  </div>
+</section>
+
+<!-- Stats bar -->
+<section class="stats-bar">
+  <div class="stats-inner">
+    <span>XX trips a day</span>
+    <span>XX% cheaper than riding alone</span>
+    <span>Verified BC students only</span>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how" id="how-it-works">
+  <div class="section-inner">
+    <svg class="how-arrow" viewBox="0 0 432 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 17h426M414 3l14 14-14 14"/>
+    </svg>
+    <h2>How it works</h2>
+
+    <div class="steps">
+      {% for step in steps %}
+        <article class="step-card">
+          <span class="step-num">{{ forloop.counter|stringformat:"02d" }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Popular routes -->
+<section class="routes">
+  <div class="routes-inner">
+    <div class="routes-intro">
+      <h2>Popular Routes</h2>
+      <p>The routes BC students request the most.</p>
+      <a href="#" class="btn btn-accent">Browse all rides {% include "arrow.html" %}</a>
+    </div>
+
+    <ul class="route-list">
+      {% for route in routes %}
+        <li class="route">
+          <div class="route-head">
+            <h3>{{ route.origin }} <span class="route-arrow">⟶</span> {{ route.destination }}</h3>
+            <div class="route-meta">
+              <strong>from ${{ route.price }}</strong>
+              <span>{{ route.note }}</span>
+            </div>
+          </div>
+          <div class="route-line" aria-hidden="true">
+            <span class="route-dot"></span>
+            <span class="route-track"></span>
+            {% include "arrow.html" %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="faq-inner">
+    <div class="faq-intro">
+      <h2>Commonly asked questions</h2>
+      <p>Still curious? Reach the support team at <a href="mailto:bcconnectrs@gmail.com">bcconnectrs@gmail.com</a></p>
+    </div>
+
+    <div class="faq-list">
+      {% for faq in faqs %}
+        <details class="faq-item"{% if forloop.first %} open{% endif %}>
+          <summary>{{ faq.q }}<span class="faq-toggle" aria-hidden="true"></span></summary>
+          <p>{{ faq.a|safe }}</p>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
 {% endblock %}

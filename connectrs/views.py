@@ -1,0 +1,38 @@
+from django.shortcuts import render
+
+# can be replaced with database later
+POPULAR_ROUTES = [
+    {"origin": "Chestnut Hill", "destination": "Logan Airport",   "price": 15, "note": "Save for spring break!"},
+    {"origin": "Chestnut Hill", "destination": "South Station",   "price": 8,  "note": "22 rides / week"},
+    {"origin": "Chestnut Hill", "destination": "Trader Joe's",    "price": 5,  "note": "16 rides / week"},
+    {"origin": "Chestnut Hill", "destination": "Star Market",     "price": 3,  "note": "9 rides / week"},
+]
+
+#homepage steps
+STEPS = [
+    {"title": "Choose your route", "text": "Tell us where you're going and when."},
+    {"title": "Meet your match",   "text": "See BC students who are going the same way."},
+    {"title": "Share the ride",    "text": "Confirm, connect, and split cost of the trip."},
+]
+
+# for faqs page
+FAQS = [
+    {"q": "Who can use Connectrs?",
+     "a": "<strong>Only</strong> current Boston College students with a verified @bc.edu email."},
+    {"q": "How do payments work?",
+     "a": "Riders split the cost of the trip with the people they share the ride with."},
+    {"q": "How are students verified?",
+     "a": "Every account must be confirmed with a @bc.edu email address before it can post or join a ride."},
+    {"q": "What if plans change?",
+     "a": "Update or cancel your ride from your profile so your match can adjust."},
+    {"q": "Can I choose who rides with me?",
+     "a": "Yes. You can review the students who are going your way before you confirm."},
+]
+
+
+def home(request):
+    return render(request, "home.html", {
+        "routes": POPULAR_ROUTES,
+        "steps": STEPS,
+        "faqs": FAQS,
+    })

@@ -1,7 +1,7 @@
 .site-footer {
   background: var(--color-brand-secondary);
   color: var(--color-card);
-  padding: 64px 80px 40px;
+  padding: 64px var(--page-pad, 72px) 40px;
   font-family: var(--font-body);
 }
 
@@ -67,7 +67,7 @@
 }
 
 @media (max-width: 800px) {
-  .site-footer { padding: 48px 24px 32px; }
+  .site-footer { padding: 48px var(--page-pad, 24px) 32px; }
   .footer-top, .footer-bottom { flex-direction: column; }
   .footer-links { gap: 40px; flex-wrap: wrap; }
 }
