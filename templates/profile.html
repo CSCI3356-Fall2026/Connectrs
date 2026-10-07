@@ -2,9 +2,10 @@
 
 {% block content %}
     <div class="profile-page">
+        <a class="profile-back" href="{% url 'home' %}">← Back to home</a>
 
         <!-- Profile Information -->
-        <section class="profile-header">
+        <section class="profile-card profile-header">
 
             <div class="profile-picture">
                 Profile Picture
@@ -30,7 +31,7 @@
 
 
         <!-- About Me -->
-        <section class="about-section">
+        <section class="profile-card about-section">
 
             <h2>About Me</h2>
             <p>A quick look at who I am and what I love</p>
@@ -62,7 +63,7 @@
 
 
         <!-- Preferences -->
-        <section class="preferences-section">
+        <section class="profile-card preferences-section">
 
             <h2>Preferences</h2>
             <p>Tailor your ride experience and environment</p>
@@ -112,7 +113,7 @@
 
 
         <!-- Recent Rides -->
-        <section class="rides-section">
+        <section class="profile-card rides-section">
 
             <h2>Recent Rides</h2>
             <p>History of your completed trips</p>

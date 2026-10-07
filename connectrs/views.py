@@ -36,3 +36,7 @@ def home(request):
         "steps": STEPS,
         "faqs": FAQS,
     })
+
+
+def profile(request):
+    return render(request, "profile.html")
