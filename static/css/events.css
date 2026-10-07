@@ -1,0 +1,480 @@
+/* ==========================================================
+   Connectrs: Events styles
+   Matches the home page: full-width bands, --page-pad gutter,
+   1440px max width, 48px display headings, 24px card radius.
+
+   Load order in base.html:
+   variables.css -> (your base/home css) -> events.css
+   ========================================================== */
+
+:root {
+    --events-primary-hover: color-mix(in srgb, var(--color-brand-secondary) 82%, black);
+    --events-accent-hover: color-mix(in srgb, var(--color-brand-accent) 85%, black);
+
+    /* Same gutter as home: --page-pad, centered at 1440px */
+    --events-gutter: max(
+        var(--page-pad, 24px),
+        calc((100% - 1440px) / 2 + var(--page-pad, 24px))
+    );
+}
+
+/* ---------- Page shell: full-bleed bands ---------- */
+
+.events-page {
+    font-family: var(--font-body);
+    color: var(--color-text-primary);
+}
+
+.events-page h1,
+.events-page h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--color-brand-secondary);
+}
+
+/* ---------- Header band (like .hero) ---------- */
+
+.events-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 56px var(--events-gutter) 48px;
+    background: var(--color-background);
+}
+
+.events-header h1 {
+    margin: 0 0 16px;
+    font-size: clamp(44px, 5.6vw, 80px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+}
+
+.events-header p {
+    max-width: 460px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--color-text-primary);
+}
+
+/* ---------- Buttons ---------- */
+/* If your .btn class from the home page fits, add class="btn" to these
+   links in the template and delete this block. */
+
+.create-event-button,
+.view-event-button,
+.filter-button {
+    font-family: var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease,
+                border-color 0.15s ease, transform 0.15s ease;
+}
+
+.create-event-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 24px;
+    background: var(--color-brand-secondary);
+    color: var(--color-card);
+    border: 1px solid var(--color-brand-secondary);
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+.create-event-button:hover {
+    background: var(--events-primary-hover);
+    transform: translateY(-1px);
+}
+
+/* ---------- Filters + list band (like .how) ---------- */
+
+.events-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 40px var(--events-gutter) 0;
+    background: var(--color-card);
+}
+
+.filter-button {
+    padding: 10px 20px;
+    background: transparent;
+    color: var(--color-brand-secondary);
+    border: 1px solid var(--color-brand-accent);
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+.filter-button:hover {
+    background: var(--color-background);
+}
+
+.filter-button.active {
+    background: var(--color-brand-secondary);
+    border-color: var(--color-brand-secondary);
+    color: var(--color-card);
+}
+
+.events-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    padding: 32px var(--events-gutter) 90px;
+    background: var(--color-card);
+}
+
+/* ---------- Event card (like .step-card) ---------- */
+
+.event-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: var(--color-background);
+    border-radius: 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--color-brand-secondary) 14%, transparent);
+}
+
+.event-card h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.event-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* Mint badge pill */
+.event-type {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--color-brand-primary);
+    color: var(--color-text-primary);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.event-date {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--color-brand-accent);
+}
+
+.event-description {
+    margin: 0;
+    font-family: var(--font-ui, var(--font-body));
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- Route ---------- */
+
+.event-route {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--color-card);
+    border-radius: 12px;
+}
+
+.event-route > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.event-route .route-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-accent);
+}
+
+.event-route strong {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--color-brand-secondary);
+}
+
+/* Scoped so it doesn't collide with .route-arrow on the home page */
+.event-route .route-arrow {
+    flex-shrink: 0;
+    padding: 0;
+    font-size: 20px;
+    color: var(--color-brand-accent);
+}
+
+/* ---------- Details row ---------- */
+
+.event-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.event-details span {
+    padding: 4px 12px;
+    background: var(--color-card);
+    border-radius: 999px;
+    font-family: var(--font-ui, var(--font-body));
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+/* ---------- Card footer ---------- */
+
+.event-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.event-creator {
+    font-family: var(--font-ui, var(--font-body));
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.view-event-button {
+    padding: 10px 18px;
+    background: var(--color-brand-secondary);
+    color: var(--color-card);
+    border-radius: 10px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.view-event-button:hover {
+    background: var(--events-primary-hover);
+}
+
+/* ---------- Empty state (navy band like .routes) ---------- */
+
+.no-events {
+    grid-column: 1 / -1;
+    padding: 64px 24px;
+    text-align: center;
+    background: var(--color-text-primary);
+    border-radius: 24px;
+    color: #fff;
+}
+
+.no-events h2 {
+    margin: 0 0 10px;
+    font-size: 36px;
+    color: #fff;
+}
+
+.no-events p {
+    margin: 0 0 28px;
+    font-size: 16px;
+    color: var(--color-background);
+}
+
+.no-events .create-event-button {
+    background: var(--color-brand-accent);
+    border-color: var(--color-brand-accent);
+    color: var(--color-text-primary);
+}
+
+.no-events .create-event-button:hover {
+    background: var(--events-accent-hover);
+}
+
+/* ==========================================================
+   Create event + event detail pages
+   Wrap the existing content in:
+   <div class="page-narrow"> (create_event.html)
+   <div class="event-detail"> (events_detail.html)
+   ========================================================== */
+
+.page-narrow,
+.event-detail {
+    max-width: 640px;
+    margin: 56px auto 90px;
+    padding: 32px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    font-family: var(--font-body);
+    color: var(--color-text-primary);
+}
+
+/* ---------- Form ---------- */
+
+.page-narrow form p {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 18px;
+}
+
+.page-narrow label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-accent);
+}
+
+.page-narrow input[type="text"],
+.page-narrow input[type="number"],
+.page-narrow input[type="date"],
+.page-narrow input[type="time"],
+.page-narrow select,
+.page-narrow textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--color-text-primary);
+}
+
+.page-narrow textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.page-narrow input:focus-visible,
+.page-narrow select:focus-visible,
+.page-narrow textarea:focus-visible {
+    outline: 3px solid var(--color-brand-primary);
+    outline-offset: 2px;
+    border-color: var(--color-brand-secondary);
+}
+
+.page-narrow .helptext {
+    font-family: var(--font-ui, var(--font-body));
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.page-narrow .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--color-error);
+}
+
+.page-narrow button[type="submit"] {
+    width: 100%;
+    padding: 18px 24px;
+    background: var(--color-brand-secondary);
+    color: var(--color-card);
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.page-narrow button[type="submit"]:hover {
+    background: var(--events-primary-hover);
+    transform: translateY(-1px);
+}
+
+/* ---------- Detail page ---------- */
+
+.event-detail h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 48px);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--color-brand-secondary);
+}
+
+.event-detail > p:first-of-type {
+    margin: 0 0 24px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--color-text-primary);
+}
+
+.event-detail p {
+    margin: 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-ui, var(--font-body));
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.event-detail p strong {
+    display: inline-block;
+    min-width: 130px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-accent);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 800px) {
+    .events-header {
+        padding-top: 32px;
+        padding-bottom: 32px;
+        align-items: flex-start;
+    }
+
+    .events-list {
+        grid-template-columns: 1fr;
+        padding-bottom: 56px;
+    }
+
+    .event-route {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .event-route .route-arrow {
+        transform: rotate(90deg);
+    }
+
+    .page-narrow,
+    .event-detail {
+        margin: 24px 16px 56px;
+        padding: 24px;
+    }
+}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+{% load static %}
+
+    <!-- Main Events Content -->
+    <main class="events-page">
+
+        <!-- Header -->
+        <section class="events-header">
+
+            <div>
+                <h1>Events</h1>
+
+                <p>
+                    Find rides, share trips, and connect with other
+                    Boston College students.
+                </p>
+            </div>
+
+            <a href="{% url 'create_event' %}" class="create-event-button">
+                + Create Event
+            </a>
+
+        </section>
+
+
+        <!-- Filters -->
+        <section class="events-filters">
+
+            <button class="filter-button active">
+                All
+            </button>
+
+            <button class="filter-button">
+                Group Events
+            </button>
+
+            <button class="filter-button">
+                Ride Requests
+            </button>
+
+            <button class="filter-button">
+                Driver Offers
+            </button>
+
+        </section>
+
+
+        <!-- Events -->
+        <section class="events-list">
+
+            {% for event in events %}
+
+                <article class="event-card">
+
+                    <div class="event-card-header">
+
+                        <span class="event-type">
+                            {{ event.get_event_type_display }}
+                        </span>
+
+                        <span class="event-date">
+                            {{ event.date }}
+                        </span>
+
+                    </div>
+
+
+                    <h2>
+                        {{ event.title }}
+                    </h2>
+
+
+                    <p class="event-description">
+                        {{ event.description }}
+                    </p>
+
+
+                    <div class="event-route">
+
+                        <div>
+                            <span class="route-label">
+                                From
+                            </span>
+
+                            <strong>
+                                {{ event.origin }}
+                            </strong>
+                        </div>
+
+                        <span class="route-arrow">
+                            →
+                        </span>
+
+                        <div>
+                            <span class="route-label">
+                                To
+                            </span>
+
+                            <strong>
+                                {{ event.destination }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="event-details">
+
+                        <span>
+                            🕐 {{ event.time }}
+                        </span>
+
+                        {% if event.capacity %}
+                            <span>
+                                🚗 {{ event.capacity }} seats
+                            </span>
+                        {% endif %}
+
+                        {% if event.price_per_person %}
+                            <span>
+                                ${{ event.price_per_person }} / person
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="event-card-footer">
+
+                        <span class="event-creator">
+                            Posted by {{ event.creator.username }}
+                        </span>
+
+                        <a
+                            href="{% url 'event_detail' event.id %}"
+                            class="view-event-button"
+                        >
+                            View Event →
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+            {% empty %}
+
+                <div class="no-events">
+
+                    <h2>No events yet</h2>
+
+                    <p>
+                        Be the first person to create a ride or event.
+                    </p>
+
+                    <a
+                        href="{% url 'create_event' %}"
+                        class="create-event-button"
+                    >
+                        Create an Event
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+
+{% endblock %}

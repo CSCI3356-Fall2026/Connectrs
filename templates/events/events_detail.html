@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<h1>{{ event.title }}</h1>
+
+<p>
+    {{ event.description }}
+</p>
+
+<p>
+    <strong>Type:</strong>
+    {{ event.get_event_type_display }}
+</p>
+
+<p>
+    <strong>Date:</strong>
+    {{ event.date }}
+</p>
+
+<p>
+    <strong>Time:</strong>
+    {{ event.time }}
+</p>
+
+<p>
+    <strong>From:</strong>
+    {{ event.origin }}
+</p>
+
+<p>
+    <strong>To:</strong>
+    {{ event.destination }}
+</p>
+
+<p>
+    <strong>Created by:</strong>
+    {{ event.creator.username }}
+</p>
+
+{% if event.capacity %}
+    <p>
+        <strong>Available seats:</strong>
+        {{ event.capacity }}
+    </p>
+{% endif %}
+
+{% if event.price_per_person %}
+    <p>
+        <strong>Price:</strong>
+        ${{ event.price_per_person }}
+        per person
+    </p>
+{% endif %}
+
+{% endblock %}

@@ -14,7 +14,7 @@
         <div class="navbar-links">
             <a href="#how-it-works">About</a>
             <a href="#">Community</a>
-            <a href="#">Events</a>
+            <a href="{% url 'events' %}">Events</a>
 
            {% if user.is_authenticated %}
                 <a href="#">Profile</a>
