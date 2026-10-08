@@ -1,4 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from profiles.models import Profile
+from profiles.forms import ProfileForm
 
 # can be replaced with database later
 POPULAR_ROUTES = [
@@ -38,5 +41,19 @@ def home(request):
     })
 
 
+@login_required(login_url='account_login')
 def profile(request):
-    return render(request, "profile.html")
+    student_profile = Profile.objects.filter(user=request.user).first()
+    form = ProfileForm(
+        request.POST if request.method == 'POST' else None,
+        instance=student_profile,
+    )
+    if request.method == 'POST' and form.is_valid():
+        student_profile = form.save(commit=False)
+        student_profile.user = request.user
+        student_profile.save()
+        return redirect('profile')
+    return render(request, "profile.html", {
+        'student_profile': student_profile,
+        'form': form,
+    })
