@@ -12,23 +12,43 @@
             </div>
 
             <div class="profile-details">
-                <h1>First Name - Last Name</h1>
+                <h1>{{ user.get_full_name|default:user.username }}</h1>
 
-                <p>Class of 2027</p>
+                {% if student_profile %}<p>Class of {{ student_profile.class_year }}</p>{% endif %}
 
-                <p>
-                    BC Sailing Club - President
-                </p>
-
-                <p>B.S. Finance</p>
+                {% if student_profile %}
+                <p>{{ student_profile.major }}{% if student_profile.second_major %} · {{ student_profile.second_major }}{% endif %}</p>
+                {% else %}
+                <p>Complete your class year and major below.</p>
+                {% endif %}
             </div>
 
             <div class="profile-actions">
-                <button type="button">Log Out</button>
+                <form method="post" action="{% url 'account_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Log Out</button>
+                </form>
             </div>
 
         </section>
 
+
+        <!-- Profile setup and editing -->
+        <section class="profile-card">
+            <h2>{% if student_profile %}Edit profile{% else %}Set up your profile{% endif %}</h2>
+            <form method="post" class="profile-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                <div class="profile-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+                <button type="submit">Save profile</button>
+            </form>
+        </section>
 
         <!-- About Me -->
         <section class="profile-card about-section">
