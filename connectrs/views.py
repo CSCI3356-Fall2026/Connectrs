@@ -34,6 +34,8 @@ FAQS = [
 
 
 def home(request):
+    if request.user.is_authenticated and not Profile.objects.filter(user=request.user).exists():
+        return redirect('profile')
     return render(request, "home.html", {
         "routes": POPULAR_ROUTES,
         "steps": STEPS,
@@ -49,10 +51,11 @@ def profile(request):
         instance=student_profile,
     )
     if request.method == 'POST' and form.is_valid():
+        first_setup = student_profile is None
         student_profile = form.save(commit=False)
         student_profile.user = request.user
         student_profile.save()
-        return redirect('profile')
+        return redirect('home' if first_setup else 'profile')
     return render(request, "profile.html", {
         'student_profile': student_profile,
         'form': form,
