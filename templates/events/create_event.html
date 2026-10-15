@@ -1,16 +1,79 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block content %}
 
-<form method="POST">
+<section class="page-narrow">
 
-    {% csrf_token %}
+    <h1>Create an event</h1>
 
-    {{ form.as_p }}
+    <form method="POST" action="{% url 'create_event' %}">
 
-    <button type="submit">
-        Create Event
-    </button>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for row in form.rows %}
+            <p data-field="{{ row.field.name }}"
+               data-types="{{ row.types }}"
+               data-rides="{{ row.rides }}"
+               {% if row.hidden %}style="display: none;"{% endif %}>
+                {{ row.field.label_tag }}
+                {{ row.field }}
+                {% if row.field.help_text %}
+                    <span class="helptext">{{ row.field.help_text }}</span>
+                {% endif %}
+                {{ row.field.errors }}
+            </p>
+        {% endfor %}
+
+        <button type="submit">
+            Create Event
+        </button>
+
+    </form>
+
+</section>
+
+<script>
+// Shows only the fields that apply to the chosen event type.
+// Each row has data-types (event types it shows for; empty = always shown)
+// and data-rides (social events only: shown when ride_setting is one of these).
+// Same rule as row_visible() in events/forms.py. Keep them in step.
+(function () {
+    var typeSelect = document.getElementById("id_event_type");
+    var rideSelect = document.getElementById("id_ride_setting");
+    if (!typeSelect) return;
+
+    var rows = document.querySelectorAll("[data-field]");
+
+    function listHas(list, value) {
+        return list.split(" ").indexOf(value) !== -1;
+    }
+
+    function shouldShow(row, type, setting) {
+        var types = row.getAttribute("data-types");
+        if (!types) return true;
+        if (!listHas(types, type)) return false;
+
+        var rides = row.getAttribute("data-rides");
+        if (rides && type === "SOCIAL") return listHas(rides, setting);
+        return true;
+    }
+
+    function sync() {
+        var type = typeSelect.value;
+        var setting = rideSelect ? rideSelect.value : "";
+        rows.forEach(function (row) {
+            row.style.display = shouldShow(row, type, setting) ? "" : "none";
+        });
+    }
+
+    typeSelect.addEventListener("change", sync);
+    if (rideSelect) rideSelect.addEventListener("change", sync);
+    sync();
+})();
+</script>
 
 {% endblock %}
