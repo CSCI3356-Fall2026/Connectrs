@@ -478,3 +478,142 @@
         padding: 24px;
     }
 }
+/* ==========================================================
+   Social events, locations, and RSVPs
+   ========================================================== */
+
+.event-location {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    background: var(--color-card);
+    border-radius: 12px;
+}
+
+.event-location .route-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-accent);
+}
+
+.event-location strong {
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--color-brand-secondary);
+}
+
+/* ---------- RSVP ---------- */
+
+.rsvp-action {
+    padding-top: 24px;
+}
+
+.rsvp-button {
+    width: 100%;
+    padding: 18px 24px;
+    background: var(--color-brand-accent);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-brand-accent);
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.rsvp-button:hover {
+    background: var(--events-accent-hover);
+    transform: translateY(-1px);
+}
+
+.rsvp-button.joined {
+    background: var(--color-card);
+    color: var(--color-brand-secondary);
+    border-color: var(--color-brand-secondary);
+}
+
+.rsvp-login a,
+.back-link a {
+    color: var(--color-brand-secondary);
+}
+
+.attendee-names {
+    font-family: var(--font-body);
+    color: var(--color-text-primary);
+}
+
+/* ---------- Create form: conditional fields + layout ---------- */
+
+.page-narrow h1 {
+    margin: 0 0 24px;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.5vw, 40px);
+    font-weight: 500;
+    color: var(--color-brand-secondary);
+}
+
+
+.page-narrow .form-errors {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-error) 10%, white);
+    color: var(--color-error);
+    font-size: 14px;
+}
+
+/* ---------- RSVP form on the detail page ---------- */
+
+.rsvp-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.rsvp-form label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-accent);
+}
+
+.rsvp-form input[type="number"] {
+    width: 96px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 16px;
+}
+
+.rsvp-form .helptext {
+    flex-basis: 100%;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.rsvp-form .rsvp-button {
+    flex: 1 1 auto;
+}
+
+.rsvp-leave {
+    padding: 18px 24px;
+    background: transparent;
+    color: var(--color-error);
+    border: 1px solid var(--color-error);
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.rsvp-status {
+    margin: 0 0 12px;
+    font-family: var(--font-body);
+    color: var(--color-brand-secondary);
+}

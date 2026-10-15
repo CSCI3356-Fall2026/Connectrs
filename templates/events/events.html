@@ -1,11 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block content %}
 
-{% load static %}
-
-    <!-- Main Events Content -->
     <main class="events-page">
 
         <!-- Header -->
@@ -30,21 +26,25 @@
         <!-- Filters -->
         <section class="events-filters">
 
-            <button class="filter-button active">
+            <a href="{% url 'events' %}"
+               class="filter-button {% if active_filter == 'all' %}active{% endif %}">
                 All
-            </button>
+            </a>
 
-            <button class="filter-button">
-                Group Events
-            </button>
+            <a href="{% url 'events' %}?type=social"
+               class="filter-button {% if active_filter == 'social' %}active{% endif %}">
+                Social Events
+            </a>
 
-            <button class="filter-button">
+            <a href="{% url 'events' %}?type=request"
+               class="filter-button {% if active_filter == 'request' %}active{% endif %}">
                 Ride Requests
-            </button>
+            </a>
 
-            <button class="filter-button">
-                Driver Offers
-            </button>
+            <a href="{% url 'events' %}?type=rideshare"
+               class="filter-button {% if active_filter == 'rideshare' %}active{% endif %}">
+                Rideshare Requests
+            </a>
 
         </section>
 
@@ -79,11 +79,41 @@
                     </p>
 
 
-                    <div class="event-route">
+                    {% if event.destination %}
 
-                        <div>
+                        <div class="event-route">
+
+                            <div>
+                                <span class="route-label">
+                                    From
+                                </span>
+
+                                <strong>
+                                    {{ event.origin }}
+                                </strong>
+                            </div>
+
+                            <span class="route-arrow">
+                                →
+                            </span>
+
+                            <div>
+                                <span class="route-label">
+                                    To
+                                </span>
+
+                                <strong>
+                                    {{ event.destination }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    {% elif event.origin %}
+
+                        <div class="event-location">
                             <span class="route-label">
-                                From
+                                Pickup
                             </span>
 
                             <strong>
@@ -91,21 +121,22 @@
                             </strong>
                         </div>
 
-                        <span class="route-arrow">
-                            →
-                        </span>
+                    {% endif %}
 
-                        <div>
+
+                    {% if event.location %}
+
+                        <div class="event-location">
                             <span class="route-label">
-                                To
+                                Where
                             </span>
 
                             <strong>
-                                {{ event.destination }}
+                                {{ event.location }}
                             </strong>
                         </div>
 
-                    </div>
+                    {% endif %}
 
 
                     <div class="event-details">
@@ -114,13 +145,27 @@
                             🕐 {{ event.time }}
                         </span>
 
-                        {% if event.capacity %}
+                        <span>
+                            🙋 {{ event.rsvps.count }} going
+                        </span>
+
+                        {% if event.ride_label %}
                             <span>
-                                🚗 {{ event.capacity }} seats
+                                🚗 {{ event.ride_label }}
                             </span>
                         {% endif %}
 
-                        {% if event.price_per_person %}
+                        {% if event.capacity %}
+                            <span>
+                                {% if event.event_type == "RIDESHARE" %}
+                                    👥 {{ event.capacity }} riders wanted
+                                {% else %}
+                                    💺 {{ event.capacity }} seats
+                                {% endif %}
+                            </span>
+                        {% endif %}
+
+                        {% if event.price_per_person is not None %}
                             <span>
                                 ${{ event.price_per_person }} / person
                             </span>

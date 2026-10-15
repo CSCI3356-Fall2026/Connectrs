@@ -1,57 +1,132 @@
 {% extends "base.html" %}
-{% load static %}
+{% load socialaccount %}
 
 {% block content %}
 
-<h1>{{ event.title }}</h1>
+<section class="event-detail">
 
-<p>
-    {{ event.description }}
-</p>
+    <h1>{{ event.title }}</h1>
 
-<p>
-    <strong>Type:</strong>
-    {{ event.get_event_type_display }}
-</p>
-
-<p>
-    <strong>Date:</strong>
-    {{ event.date }}
-</p>
-
-<p>
-    <strong>Time:</strong>
-    {{ event.time }}
-</p>
-
-<p>
-    <strong>From:</strong>
-    {{ event.origin }}
-</p>
-
-<p>
-    <strong>To:</strong>
-    {{ event.destination }}
-</p>
-
-<p>
-    <strong>Created by:</strong>
-    {{ event.creator.username }}
-</p>
-
-{% if event.capacity %}
     <p>
-        <strong>Available seats:</strong>
-        {{ event.capacity }}
+        {{ event.description }}
     </p>
-{% endif %}
 
-{% if event.price_per_person %}
     <p>
-        <strong>Price:</strong>
-        ${{ event.price_per_person }}
-        per person
+        <strong>Type:</strong>
+        {{ event.get_event_type_display }}
     </p>
-{% endif %}
+
+    <p>
+        <strong>Date:</strong>
+        {{ event.date }}
+    </p>
+
+    <p>
+        <strong>Time:</strong>
+        {{ event.time }}
+    </p>
+
+    {% if event.location %}
+        <p>
+            <strong>Where:</strong>
+            {{ event.location }}
+        </p>
+    {% endif %}
+
+    {% if event.destination %}
+        <p>
+            <strong>From:</strong>
+            {{ event.origin }}
+        </p>
+        <p>
+            <strong>To:</strong>
+            {{ event.destination }}
+        </p>
+    {% elif event.origin %}
+        <p>
+            <strong>Pickup:</strong>
+            {{ event.origin }}
+        </p>
+    {% endif %}
+
+    {% if event.ride_label %}
+        <p>
+            <strong>Rides:</strong>
+            {{ event.ride_label }}
+        </p>
+    {% endif %}
+
+    <p>
+        <strong>Created by:</strong>
+        {{ event.creator.username }}
+    </p>
+
+    {% if event.capacity %}
+        <p>
+            <strong>{% if event.event_type == "RIDESHARE" %}Riders wanted{% else %}Seats{% endif %}:</strong>
+            {{ event.capacity }}
+        </p>
+    {% endif %}
+
+    {% if event.price_per_person is not None %}
+        <p>
+            <strong>Price:</strong>
+            ${{ event.price_per_person }}
+            per person
+        </p>
+    {% endif %}
+
+    <p>
+        <strong>Going:</strong>
+        {{ attendee_count }}
+        {% if attendees %}
+            <span class="attendee-names">
+                {% for rsvp in attendees %}{{ rsvp.user.username }}{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </span>
+        {% endif %}
+    </p>
+
+    <div class="rsvp-action">
+        {% if user.is_authenticated %}
+
+            {% if my_rsvp %}
+                <p class="rsvp-status">
+                    ✓ You're going{% if my_rsvp.seats_offered %}, driving {{ my_rsvp.seats_offered }} seat{{ my_rsvp.seats_offered|pluralize }}{% endif %}.
+                </p>
+            {% endif %}
+
+            <form method="POST" action="{% url 'event_rsvp' event.id %}" class="rsvp-form">
+                {% csrf_token %}
+
+                {% if event.accepts_driver_offers %}
+                    <label for="id_seats_offered">Seats I can drive</label>
+                    <input type="number" name="seats_offered" id="id_seats_offered"
+                           min="0" max="8" value="{{ my_rsvp.seats_offered|default:0 }}">
+                    <span class="helptext">Leave at 0 if you're not driving.</span>
+                {% endif %}
+
+                <button type="submit" name="action" value="join" class="rsvp-button {% if my_rsvp %}joined{% endif %}">
+                    {% if my_rsvp %}Update RSVP{% else %}I'm going{% endif %}
+                </button>
+
+                {% if my_rsvp %}
+                    <button type="submit" name="action" value="leave" class="rsvp-leave">
+                        Cancel my RSVP
+                    </button>
+                {% endif %}
+            </form>
+
+        {% else %}
+            <p class="rsvp-login">
+                <a href="{% provider_login_url 'google' %}">Log in</a> to RSVP.
+            </p>
+        {% endif %}
+    </div>
+
+    <p class="back-link">
+        <a href="{% url 'events' %}">← Back to events</a>
+    </p>
+
+</section>
 
 {% endblock %}
