@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="conn-page">
+
+    <header class="conn-header">
+        <div>
+            <h1>Your connections</h1>
+            <p>Familiar faces. New friends. Your Boston College community.</p>
+        </div>
+
+        <form method="get" action="{% url 'connections' %}" class="conn-search" role="search">
+            {% if tab != "all" %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="q" value="{{ q }}" placeholder="Search by name or class year" aria-label="Search by name or class year">
+        </form>
+    </header>
+
+    <div class="conn-wrap">
+
+        {% include "connections/_tabs.html" %}
+
+        {% if q and not received and not sent and not accepted and not suggestions %}
+            <p class="conn-empty conn-empty--search">
+                No one matches “{{ q }}”. Try a first name, last name, or a class year like 2027.
+                <a href="{% url 'connections' %}">Clear search</a>
+            </p>
+        {% endif %}
+
+        {% if show_received %}
+        <section class="conn-section" aria-labelledby="received-heading">
+            <div class="conn-section-head">
+                <h2 id="received-heading">Received requests <span class="conn-count conn-count--strong">{{ received|length }}</span></h2>
+                <p>Accept a request to connect and start a conversation.</p>
+            </div>
+            {% if received %}
+                <ul class="conn-card">
+                    {% for row in received %}
+                    <li class="conn-row">
+                        {% include "connections/_person.html" with p=row.person %}
+                        <div class="conn-actions">
+                            <span class="conn-when">{{ row.when }}</span>
+                            <form method="post" action="{% url 'connection_respond' row.id 'decline' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="conn-btn conn-btn--outline">Decline</button>
+                            </form>
+                            <form method="post" action="{% url 'connection_respond' row.id 'accept' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="conn-btn conn-btn--solid">Accept</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% elif not q %}
+                <p class="conn-empty">No requests waiting. When a classmate asks to connect, they’ll show up here.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if show_sent %}
+        <section class="conn-section" aria-labelledby="sent-heading">
+            <div class="conn-section-head">
+                <h2 id="sent-heading">Sent requests <span class="conn-count">{{ sent|length }}</span></h2>
+                <p>A few new connections in the making.</p>
+            </div>
+            {% if sent %}
+                <ul class="conn-card">
+                    {% for row in sent %}
+                    <li class="conn-row">
+                        {% include "connections/_person.html" with p=row.person %}
+                        <div class="conn-actions">
+                            <span class="conn-when">{{ row.when }}</span>
+                            <form method="post" action="{% url 'connection_respond' row.id 'cancel' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="conn-btn conn-btn--outline">Cancel request</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% elif not q %}
+                <p class="conn-empty">You haven’t sent any requests. Find classmates below and connect.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if show_accepted %}
+        <section class="conn-section" aria-labelledby="accepted-heading">
+            <div class="conn-section-head">
+                <h2 id="accepted-heading">Accepted connections <span class="conn-count conn-count--mint">{{ accepted|length }}</span></h2>
+                <p>Keep in touch, plan a ride, or just say hello.</p>
+            </div>
+            {% if accepted %}
+                <ul class="conn-card">
+                    {% for row in accepted %}
+                    <li class="conn-row">
+                        {% include "connections/_person.html" with p=row.person %}
+                        <div class="conn-actions">
+                            <span class="conn-when">{{ row.when }}</span>
+                            <a href="{% url 'thread' row.person.id %}" class="conn-btn conn-btn--outline">
+                                Message
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>
+                            </a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% elif not q %}
+                <p class="conn-empty">No connections yet. Accept a request to start a conversation.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if suggestions %}
+        <section class="conn-section" aria-labelledby="suggest-heading">
+            <div class="conn-section-head">
+                <h2 id="suggest-heading">People you may know</h2>
+                <p>Send a request to connect.</p>
+            </div>
+            <ul class="conn-card">
+                {% for p in suggestions %}
+                <li class="conn-row">
+                    {% include "connections/_person.html" with p=p %}
+                    <div class="conn-actions">
+                        <form method="post" action="{% url 'connection_send' p.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="conn-btn conn-btn--solid">Connect</button>
+                        </form>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

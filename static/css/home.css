@@ -35,7 +35,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(44px, 5.6vw, 80px);
+  font-size: var(--font-size-page-title);
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.01em;
@@ -52,7 +52,7 @@
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-actions .btn { font-size: 15px; padding: 18px 24px; }
+.hero-actions .btn { font-size: var(--font-size-control); padding: 18px 24px; }
 
 .hero-image {
   width: 100%;
@@ -118,7 +118,7 @@
 }
 .step-card p {
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--color-text-secondary);
 }
 
@@ -145,7 +145,7 @@
   color: var(--color-background);
   margin-bottom: 28px;
 }
-.routes .btn { font-size: 18px; padding: 18px 24px; }
+.routes .btn { font-size: var(--font-size-control); padding: 18px 24px; }
 
 .route-list { list-style: none; }
 .route {
@@ -167,7 +167,7 @@
 .route-arrow { padding: 0 4px; }
 .route-meta {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   text-align: right;
   line-height: 1.35;
   white-space: nowrap;
@@ -213,7 +213,7 @@
 }
 .faq-intro p {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
   color: var(--color-text-secondary);
   max-width: 320px;
@@ -256,7 +256,7 @@
 
 .faq-item p {
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--color-text-secondary);
   padding: 0 0 26px;
   margin-top: -8px;

@@ -46,7 +46,7 @@
 
 .events-header h1 {
     margin: 0 0 16px;
-    font-size: clamp(44px, 5.6vw, 80px);
+    font-size: var(--font-size-page-title);
     line-height: 1.02;
     letter-spacing: -0.01em;
 }
@@ -82,7 +82,7 @@
     color: var(--color-card);
     border: 1px solid var(--color-brand-secondary);
     border-radius: 12px;
-    font-size: 15px;
+    font-size: var(--font-size-control);
 }
 
 .create-event-button:hover {
@@ -106,7 +106,7 @@
     color: var(--color-brand-secondary);
     border: 1px solid var(--color-brand-accent);
     border-radius: 999px;
-    font-size: 14px;
+    font-size: var(--font-size-control);
 }
 
 .filter-button:hover {
@@ -174,14 +174,14 @@
 
 .event-date {
     font-family: var(--font-display);
-    font-size: 16px;
+    font-size: var(--font-size-body);
     color: var(--color-brand-accent);
 }
 
 .event-description {
     margin: 0;
     font-family: var(--font-ui, var(--font-body));
-    font-size: 15px;
+    font-size: var(--font-size-body);
     line-height: 1.5;
     color: var(--color-text-secondary);
     display: -webkit-box;
@@ -244,7 +244,7 @@
     background: var(--color-card);
     border-radius: 999px;
     font-family: var(--font-ui, var(--font-body));
-    font-size: 13px;
+    font-size: var(--font-size-small);
     color: var(--color-text-secondary);
 }
 
@@ -262,7 +262,7 @@
 
 .event-creator {
     font-family: var(--font-ui, var(--font-body));
-    font-size: 13px;
+    font-size: var(--font-size-small);
     color: var(--color-text-secondary);
 }
 
@@ -271,7 +271,7 @@
     background: var(--color-brand-secondary);
     color: var(--color-card);
     border-radius: 10px;
-    font-size: 14px;
+    font-size: var(--font-size-control);
     white-space: nowrap;
 }
 
@@ -433,7 +433,7 @@
     padding: 14px 0;
     border-top: 1px solid var(--color-border);
     font-family: var(--font-ui, var(--font-body));
-    font-size: 15px;
+    font-size: var(--font-size-body);
     color: var(--color-text-secondary);
 }
 
@@ -518,7 +518,7 @@
     border: 1px solid var(--color-brand-accent);
     border-radius: 12px;
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: var(--font-size-control);
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
@@ -593,7 +593,7 @@
 
 .rsvp-form .helptext {
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     color: var(--color-text-secondary);
 }
 
@@ -608,7 +608,7 @@
     border: 1px solid var(--color-error);
     border-radius: 12px;
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: var(--font-size-control);
     cursor: pointer;
 }
 
@@ -642,7 +642,7 @@
     border: 1px solid var(--color-border);
     border-radius: 10px;
     font-family: var(--font-body);
-    font-size: 16px;
+    font-size: var(--font-size-control);
     color: var(--color-text-primary);
 }
 
@@ -653,7 +653,7 @@
     border: none;
     border-radius: 12px;
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: var(--font-size-control);
     cursor: pointer;
 }
 
@@ -662,7 +662,7 @@
 }
 
 .clear-link {
-    font-size: 14px;
+    font-size: var(--font-size-small);
     color: var(--color-brand-secondary);
 }
 
