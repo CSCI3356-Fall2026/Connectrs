@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-narrow">
+
+    <h1>Request a club account</h1>
+
+    <p class="form-intro">
+        Clubs post events on Connectrs under the club's name. You post for the club
+        from your own student account, so you never need a club login. Tell us about
+        the club and show that you can act for it. An admin reviews every request.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'request_club' %}">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <p>
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="helptext">{{ field.help_text }}</span>
+                {% endif %}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+
+        <button type="submit">
+            Send request
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

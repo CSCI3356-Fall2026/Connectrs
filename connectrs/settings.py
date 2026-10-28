@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
     'events',
+    'clubs',
     'profiles',
 ]
 
@@ -151,6 +152,9 @@ SOCIALACCOUNT_ONLY = True
 SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_ADAPTER = 'connectrs.adapters.BCOnlyAdapter'
 
+# Uploaded club documents. Kept outside static/ so the site never serves them.
+MEDIA_ROOT = BASE_DIR / 'private_media'
+
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APP': {
@@ -158,6 +162,7 @@ SOCIALACCOUNT_PROVIDERS = {
             'secret': os.environ.get('GOOGLE_CLIENT_SECRET', ''),
         },
         'SCOPE': ['profile', 'email'],
+        # Google only offers bc.edu accounts. BCOnlyAdapter checks the same thing again.
         'AUTH_PARAMS': {'hd': 'bc.edu'},
     }
 }

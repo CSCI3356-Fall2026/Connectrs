@@ -2,6 +2,17 @@ from django.contrib.auth.models import User
 from django.db import models
 
 
+class Tag(models.Model):
+
+    name = models.CharField(max_length=24, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Event(models.Model):
 
     REQUEST = "REQUEST"
@@ -35,6 +46,15 @@ class Event(models.Model):
         related_name="created_events"
     )
 
+    # Set when the creator posts as a club they manage. Blank = posted as the creator.
+    club = models.ForeignKey(
+        "clubs.Club",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="events",
+    )
+
     date = models.DateField()
     time = models.TimeField()
 
@@ -55,7 +75,7 @@ class Event(models.Model):
         default="",
     )
 
-    # Rideshare: riders wanted. Social with ride provided: seats available.
+    # Max people going. Anyone past this goes on the waitlist. Blank = no limit.
     capacity = models.PositiveIntegerField(null=True, blank=True)
 
     price_per_person = models.DecimalField(
@@ -64,6 +84,8 @@ class Event(models.Model):
         null=True,
         blank=True
     )
+
+    tags = models.ManyToManyField(Tag, related_name="events", blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -82,11 +104,27 @@ class Event(models.Model):
             return ""
         return dict(self.RIDE_SETTINGS).get(self.ride_setting, "")
 
+    def has_room(self):
+        """True if one more person can go without waitlisting. Reads the database,
+        so call it inside a transaction that locks the event row."""
+        if self.capacity is None:
+            return True
+        going = self.rsvps.filter(status=Rsvp.GOING).count()
+        return going < self.capacity
+
     def __str__(self):
         return self.title
 
 
 class Rsvp(models.Model):
+
+    GOING = "GOING"
+    WAITLIST = "WAITLIST"
+
+    STATUS_CHOICES = [
+        (GOING, "Going"),
+        (WAITLIST, "Waitlist"),
+    ]
 
     MAX_SEATS = 8
 
@@ -101,6 +139,8 @@ class Rsvp(models.Model):
         on_delete=models.CASCADE,
         related_name="rsvps"
     )
+
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=GOING)
 
     # 0 means going as a passenger, or not driving
     seats_offered = models.PositiveSmallIntegerField(default=0)

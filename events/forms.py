@@ -1,32 +1,40 @@
+import re
 from decimal import Decimal, InvalidOperation
 
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from .models import Event, Rsvp
+from clubs.models import Club
+
+from .models import Event, Rsvp, Tag
 
 # Accept what people actually type, not just the browser's date picker format
 DATE_FORMATS = ["%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y", "%b %d, %Y", "%B %d, %Y"]
 TIME_FORMATS = ["%H:%M", "%H:%M:%S", "%I:%M %p", "%I:%M%p", "%I %p", "%I%p"]
 
-MAX_SEATS = 50
+MAX_CAPACITY = 1000
 MAX_PRICE = Decimal("9999.99")
 
-# Which fields show for which type, used by static/js/create_event.js.
+# Tags creators can tick. Custom tags can be typed in addition.
+STARTER_TAGS = ["food", "study", "sports", "music", "outdoors", "club", "free", "late night"]
+MAX_TAGS = 5
+TAG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9 \-]{0,23}$")
+
+
+def normalize_tag(raw):
+    return " ".join(raw.lower().split())
+
+
+# Which fields show for which type, used by the page script in create_event.html.
 # types: event types the row appears for.
 # rides: for social events, only show when ride_setting is one of these.
+# Rows not listed here always show.
 FIELD_ROWS = {
-    "event_type": {},
-    "title": {},
-    "description": {},
-    "date": {},
-    "time": {},
     "location": {"types": "SOCIAL"},
     "ride_setting": {"types": "SOCIAL"},
     "origin": {"types": "REQUEST RIDESHARE SOCIAL", "rides": "PROVIDED"},
     "destination": {"types": "REQUEST RIDESHARE"},
-    "capacity": {"types": "RIDESHARE SOCIAL", "rides": "PROVIDED"},
     "price_per_person": {"types": "REQUEST RIDESHARE SOCIAL", "rides": "PROVIDED"},
 }
 
@@ -58,6 +66,28 @@ class EventForm(forms.ModelForm):
         initial=Event.NO_RIDES,
     )
 
+    club = forms.ModelChoiceField(
+        queryset=Club.objects.none(),
+        required=False,
+        label="Post as",
+        empty_label="Me",
+        help_text="Leave on Me to post as yourself. Only clubs you manage are listed.",
+    )
+
+    starter_tags = forms.MultipleChoiceField(
+        choices=[(tag, tag.title()) for tag in STARTER_TAGS],
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label="Tags",
+    )
+
+    custom_tags = forms.CharField(
+        label="Add your own tags",
+        required=False,
+        help_text="Separate with commas. Up to 5 tags total.",
+        widget=forms.TextInput(attrs={"maxlength": 200, "placeholder": "board games, bring a friend"}),
+    )
+
     date = forms.DateField(
         label="Date",
         input_formats=DATE_FORMATS,
@@ -72,12 +102,12 @@ class EventForm(forms.ModelForm):
     )
 
     capacity = forms.IntegerField(
-        label="Riders or seats",
+        label="Capacity",
         required=False,
         min_value=1,
-        max_value=MAX_SEATS,
-        help_text="Rideshare: how many riders you want. Social event with a ride: seats you have.",
-        widget=forms.NumberInput(attrs={"min": 1, "max": MAX_SEATS, "step": 1}),
+        max_value=MAX_CAPACITY,
+        help_text="Max people going. Anyone past this goes on the waitlist. Leave blank for no limit.",
+        widget=forms.NumberInput(attrs={"min": 1, "max": MAX_CAPACITY, "step": 1}),
     )
 
     # Text, not a number box, so "$12.50" and "12.50" both work
@@ -88,11 +118,29 @@ class EventForm(forms.ModelForm):
         widget=forms.TextInput(attrs={"inputmode": "decimal", "placeholder": "0.00"}),
     )
 
+    field_order = [
+        "event_type",
+        "club",
+        "title",
+        "description",
+        "starter_tags",
+        "custom_tags",
+        "date",
+        "time",
+        "location",
+        "ride_setting",
+        "origin",
+        "destination",
+        "capacity",
+        "price_per_person",
+    ]
+
     class Meta:
         model = Event
 
         fields = [
             "event_type",
+            "club",
             "title",
             "description",
             "date",
@@ -127,9 +175,16 @@ class EventForm(forms.ModelForm):
     # Hidden fields (like origin for a social event) must not block submit
     use_required_attribute = False
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["date"].widget.attrs["min"] = timezone.localdate().isoformat()
+
+        # Only clubs the user manages can be picked. No clubs, no club field.
+        managed = user.managed_clubs.all() if user and user.is_authenticated else Club.objects.none()
+        if managed.exists():
+            self.fields["club"].queryset = managed
+        else:
+            del self.fields["club"]
 
     @property
     def rows(self):
@@ -157,6 +212,20 @@ class EventForm(forms.ModelForm):
         if date and date < timezone.localdate():
             raise ValidationError("Pick today or a date in the future.")
         return date
+
+    def clean_custom_tags(self):
+        names = []
+        for part in (self.cleaned_data.get("custom_tags") or "").split(","):
+            name = normalize_tag(part)
+            if not name:
+                continue
+            if not TAG_PATTERN.match(name):
+                raise ValidationError(
+                    f"'{part.strip()}' isn't a valid tag. Use letters, numbers, "
+                    "spaces, or hyphens, up to 24 characters."
+                )
+            names.append(name)
+        return names
 
     def clean_price_per_person(self):
         raw = (self.cleaned_data.get("price_per_person") or "").strip()
@@ -202,8 +271,6 @@ class EventForm(forms.ModelForm):
             # Fields that only belong to social events
             data["location"] = ""
             data["ride_setting"] = ""
-            if event_type == Event.REQUEST:
-                data["capacity"] = None
 
         elif event_type == Event.SOCIAL:
             if not data.get("location"):
@@ -215,18 +282,29 @@ class EventForm(forms.ModelForm):
 
             if setting == Event.NO_RIDES:
                 data["origin"] = ""
-                data["capacity"] = None
                 data["price_per_person"] = None
             elif setting == Event.DRIVERS_WELCOME:
                 # Drivers offer their own seats and pickups through RSVP
                 data["origin"] = ""
-                data["capacity"] = None
                 data["price_per_person"] = None
             elif setting == Event.RIDE_PROVIDED:
                 if not data.get("origin"):
                     self.add_error("origin", "Give the pickup point for the ride.")
 
+        # Tags: starter picks plus custom ones, no repeats, capped
+        names = list(dict.fromkeys(
+            (data.get("starter_tags") or []) + (data.get("custom_tags") or [])
+        ))
+        if len(names) > MAX_TAGS:
+            self.add_error("custom_tags", f"Up to {MAX_TAGS} tags per event.")
+        data["tag_names"] = names
+
         return data
+
+    def save_tags(self, event):
+        """Call after the event is saved. Tags are shared across events."""
+        tags = [Tag.objects.get_or_create(name=name)[0] for name in self.cleaned_data.get("tag_names", [])]
+        event.tags.set(tags)
 
 
 class RsvpForm(forms.Form):
