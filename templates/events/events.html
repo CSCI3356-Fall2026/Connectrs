@@ -23,30 +23,67 @@
         </section>
 
 
+        <!-- Search -->
+        <section class="events-search">
+
+            <form method="GET" action="{% url 'events' %}" class="search-form">
+
+                {% for name, value in hidden_params.items %}
+                    <input type="hidden" name="{{ name }}" value="{{ value }}">
+                {% endfor %}
+
+                <input type="search" name="q" value="{{ q }}"
+                       placeholder="Search title, place, or tag"
+                       aria-label="Search events">
+
+                <button type="submit" class="search-button">Search</button>
+
+                {% if has_filters %}
+                    <a href="{{ clear_url }}" class="clear-link">Clear filters</a>
+                {% endif %}
+
+            </form>
+
+        </section>
+
+
         <!-- Filters -->
         <section class="events-filters">
 
-            <a href="{% url 'events' %}"
-               class="filter-button {% if active_filter == 'all' %}active{% endif %}">
-                All
-            </a>
-
-            <a href="{% url 'events' %}?type=social"
-               class="filter-button {% if active_filter == 'social' %}active{% endif %}">
-                Social Events
-            </a>
-
-            <a href="{% url 'events' %}?type=request"
-               class="filter-button {% if active_filter == 'request' %}active{% endif %}">
-                Ride Requests
-            </a>
-
-            <a href="{% url 'events' %}?type=rideshare"
-               class="filter-button {% if active_filter == 'rideshare' %}active{% endif %}">
-                Rideshare Requests
-            </a>
+            {% for chip in type_chips %}
+                <a href="{{ chip.url }}"
+                   class="filter-button {% if chip.active %}active{% endif %}">
+                    {{ chip.label }}
+                </a>
+            {% endfor %}
 
         </section>
+
+        <section class="events-filters events-filters-secondary">
+
+            {% for chip in date_chips %}
+                <a href="{{ chip.url }}"
+                   class="filter-button {% if chip.active %}active{% endif %}">
+                    {{ chip.label }}
+                </a>
+            {% endfor %}
+
+        </section>
+
+        {% if tag_chips %}
+            <section class="events-filters events-filters-secondary">
+
+                <span class="filter-label">Tags</span>
+
+                {% for chip in tag_chips %}
+                    <a href="{{ chip.url }}"
+                       class="event-tag {% if chip.active %}active{% endif %}">
+                        {{ chip.label }}
+                    </a>
+                {% endfor %}
+
+            </section>
+        {% endif %}
 
 
         <!-- Events -->
@@ -139,6 +176,15 @@
                     {% endif %}
 
 
+                    {% if event.tags.all %}
+                        <div class="event-tags">
+                            {% for tag in event.tags.all %}
+                                <span class="event-tag">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+
                     <div class="event-details">
 
                         <span>
@@ -146,8 +192,14 @@
                         </span>
 
                         <span>
-                            🙋 {{ event.rsvps.count }} going
+                            🙋 {{ event.going }}{% if event.capacity %} / {{ event.capacity }}{% endif %} going
                         </span>
+
+                        {% if event.waitlisted %}
+                            <span>
+                                ⏳ {{ event.waitlisted }} waitlisted
+                            </span>
+                        {% endif %}
 
                         {% if event.ride_label %}
                             <span>
@@ -155,14 +207,8 @@
                             </span>
                         {% endif %}
 
-                        {% if event.capacity %}
-                            <span>
-                                {% if event.event_type == "RIDESHARE" %}
-                                    👥 {{ event.capacity }} riders wanted
-                                {% else %}
-                                    💺 {{ event.capacity }} seats
-                                {% endif %}
-                            </span>
+                        {% if event.capacity and event.going >= event.capacity %}
+                            <span class="event-full">Full</span>
                         {% endif %}
 
                         {% if event.price_per_person is not None %}
@@ -177,7 +223,7 @@
                     <div class="event-card-footer">
 
                         <span class="event-creator">
-                            Posted by {{ event.creator.username }}
+                            Posted by {% if event.club %}{{ event.club.name }}{% else %}{{ event.creator.username }}{% endif %}
                         </span>
 
                         <a
@@ -196,18 +242,21 @@
 
                 <div class="no-events">
 
-                    <h2>No events yet</h2>
+                    <h2>No events found</h2>
 
                     <p>
-                        Be the first person to create a ride or event.
+                        {% if has_filters %}
+                            Nothing matches these filters. Try clearing them.
+                        {% else %}
+                            Be the first person to create a ride or event.
+                        {% endif %}
                     </p>
 
-                    <a
-                        href="{% url 'create_event' %}"
-                        class="create-event-button"
-                    >
-                        Create an Event
-                    </a>
+                    {% if has_filters %}
+                        <a href="{{ clear_url }}" class="create-event-button">Clear filters</a>
+                    {% else %}
+                        <a href="{% url 'create_event' %}" class="create-event-button">Create an Event</a>
+                    {% endif %}
 
                 </div>
 

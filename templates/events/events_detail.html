@@ -11,6 +11,14 @@
         {{ event.description }}
     </p>
 
+    {% if event.tags.all %}
+        <div class="event-tags">
+            {% for tag in event.tags.all %}
+                <span class="event-tag">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     <p>
         <strong>Type:</strong>
         {{ event.get_event_type_display }}
@@ -58,13 +66,14 @@
 
     <p>
         <strong>Created by:</strong>
-        {{ event.creator.username }}
+        {% if event.club %}{{ event.club.name }}{% else %}{{ event.creator.username }}{% endif %}
     </p>
 
     {% if event.capacity %}
         <p>
-            <strong>{% if event.event_type == "RIDESHARE" %}Riders wanted{% else %}Seats{% endif %}:</strong>
-            {{ event.capacity }}
+            <strong>Capacity:</strong>
+            {{ event.going }} of {{ event.capacity }} going
+            {% if is_full %}<span class="event-full">Full</span>{% endif %}
         </p>
     {% endif %}
 
@@ -78,21 +87,36 @@
 
     <p>
         <strong>Going:</strong>
-        {{ attendee_count }}
-        {% if attendees %}
+        {{ event.going }}
+        {% if going_rsvps %}
             <span class="attendee-names">
-                {% for rsvp in attendees %}{{ rsvp.user.username }}{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% for rsvp in going_rsvps %}{{ rsvp.user.username }}{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
             </span>
         {% endif %}
     </p>
+
+    {% if waitlist_rsvps %}
+        <p>
+            <strong>Waitlist:</strong>
+            <span class="attendee-names">
+                {% for rsvp in waitlist_rsvps %}{{ rsvp.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </span>
+        </p>
+    {% endif %}
 
     <div class="rsvp-action">
         {% if user.is_authenticated %}
 
             {% if my_rsvp %}
                 <p class="rsvp-status">
-                    ✓ You're going{% if my_rsvp.seats_offered %}, driving {{ my_rsvp.seats_offered }} seat{{ my_rsvp.seats_offered|pluralize }}{% endif %}.
+                    {% if my_rsvp.status == "GOING" %}
+                        ✓ You're going{% if my_rsvp.seats_offered %}, driving {{ my_rsvp.seats_offered }} seat{{ my_rsvp.seats_offered|pluralize }}{% endif %}.
+                    {% else %}
+                        ⏳ You're on the waitlist. You'll be moved up if a spot opens.
+                    {% endif %}
                 </p>
+            {% elif is_full %}
+                <p class="rsvp-status">This event is full. You can join the waitlist.</p>
             {% endif %}
 
             <form method="POST" action="{% url 'event_rsvp' event.id %}" class="rsvp-form">
@@ -106,7 +130,13 @@
                 {% endif %}
 
                 <button type="submit" name="action" value="join" class="rsvp-button {% if my_rsvp %}joined{% endif %}">
-                    {% if my_rsvp %}Update RSVP{% else %}I'm going{% endif %}
+                    {% if my_rsvp %}
+                        Update RSVP
+                    {% elif is_full %}
+                        Join waitlist
+                    {% else %}
+                        I'm going
+                    {% endif %}
                 </button>
 
                 {% if my_rsvp %}

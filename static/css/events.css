@@ -617,3 +617,166 @@
     font-family: var(--font-body);
     color: var(--color-brand-secondary);
 }
+
+/* ==========================================================
+   Search, tag chips, waitlist
+   ========================================================== */
+
+.events-search {
+    padding: 32px var(--events-gutter) 0;
+    background: var(--color-card);
+}
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-form input[type="search"] {
+    flex: 1 1 280px;
+    min-width: 0;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--color-text-primary);
+}
+
+.search-button {
+    padding: 12px 20px;
+    background: var(--color-brand-secondary);
+    color: var(--color-card);
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.search-button:hover {
+    background: var(--events-primary-hover);
+}
+
+.clear-link {
+    font-size: 14px;
+    color: var(--color-brand-secondary);
+}
+
+.events-filters-secondary {
+    padding-top: 16px;
+    align-items: center;
+}
+
+.filter-label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-accent);
+}
+
+.event-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.event-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: transparent;
+    color: var(--color-brand-secondary);
+    border: 1px solid var(--color-brand-accent);
+    border-radius: 999px;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.event-tag.active {
+    background: var(--color-brand-secondary);
+    border-color: var(--color-brand-secondary);
+    color: var(--color-card);
+}
+
+.event-full {
+    display: inline-block;
+    padding: 2px 10px;
+    background: var(--color-brand-accent);
+    color: var(--color-text-primary);
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+/* Tag checkboxes on the create form */
+.page-narrow #id_starter_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.page-narrow #id_starter_tags label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-brand-accent);
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-brand-secondary);
+    cursor: pointer;
+}
+
+.page-narrow #id_starter_tags input {
+    margin: 0;
+}
+
+/* ---------- Club request form ---------- */
+
+.form-intro {
+    margin: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+}
+
+.page-narrow input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px dashed var(--color-brand-accent);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--color-text-primary);
+}
+
+.page-narrow input[type="email"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--color-text-primary);
+}
+
+.club-request-link {
+    margin: 0 0 24px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.club-request-link a {
+    color: var(--color-brand-secondary);
+}
