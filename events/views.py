@@ -148,7 +148,8 @@ def create_event(request):
 
     else:
 
-        form = EventForm(user=request.user)
+        initial = {"event_type": Event.RIDESHARE} if request.GET.get("type") == "rideshare" else {}
+        form = EventForm(user=request.user, initial=initial)
 
     return render(
         request,

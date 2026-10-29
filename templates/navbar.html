@@ -12,7 +12,7 @@
 
         <!-- Navigation -->
         <div class="navbar-links">
-            <a href="#how-it-works">About</a>
+            <a href="{% url 'home' %}#how-it-works">About</a>
             <a href="#">Community</a>
             <a href="{% url 'events' %}">Events</a>
 
@@ -22,7 +22,7 @@
                 <a href="{% provider_login_url 'google' %}">Login</a>
             {% endif %}
 
-            <a href="#" class="btn btn-primary btn-nav">Ride Now {% include "arrow.html" %}</a>
+            <a href="{% url 'events' %}?type=rideshare" class="btn btn-primary btn-nav">Ride Now {% include "arrow.html" %}</a>
         </div>
 
     </div>
