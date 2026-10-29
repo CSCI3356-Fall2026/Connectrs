@@ -8,7 +8,11 @@
         <section class="profile-card profile-header">
 
             <div class="profile-picture">
-                Profile Picture
+                {% if student_profile.photo %}
+                <img src="{% url 'profile_photo' %}" alt="Your profile photo">
+                {% else %}
+                <span aria-label="Default avatar">{{ user.get_full_name|default:user.username|first|upper }}</span>
+                {% endif %}
             </div>
 
             <div class="profile-details">
@@ -41,7 +45,7 @@
         <!-- Profile setup and editing -->
         <section class="profile-card">
             <h2>{% if student_profile %}Edit profile{% else %}Set up your profile{% endif %}</h2>
-            <form method="post" class="profile-form">
+            <form method="post" enctype="multipart/form-data" class="profile-form">
                 {% csrf_token %}
                 {{ form.non_field_errors }}
                 {% for field in form %}

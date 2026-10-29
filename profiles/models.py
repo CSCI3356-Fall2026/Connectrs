@@ -11,3 +11,4 @@ class Profile(models.Model):
     major = models.CharField(max_length=100)
     second_major = models.CharField(max_length=100, blank=True)
     bio = models.TextField(max_length=500, blank=True)
+    photo = models.ImageField(upload_to="profile_photos/", blank=True)
