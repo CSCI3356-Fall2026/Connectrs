@@ -62,11 +62,11 @@
 
             <div class="about-box">
 
-                <p>
-                    Junior at BC studying Finance. Love weekend road trips,
-                    exploring new coffee shops, and finding the best study
-                    spots around Boston.
-                </p>
+                {% if student_profile.bio %}
+                <p>{{ student_profile.bio|linebreaksbr }}</p>
+                {% else %}
+                <p>No bio added yet. You can add one in the profile form above.</p>
+                {% endif %}
 
                 <h3>Interests</h3>
 
