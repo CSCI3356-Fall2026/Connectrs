@@ -669,3 +669,85 @@ def photo_path_for_event(media_root):
     with open(os.path.join(media_root, name), "wb") as f:
         f.write(PNG_BYTES)
     return name
+
+
+class FullAndClaimedTests(TestCase):
+
+    def setUp(self):
+        self.creator = User.objects.create_user("creator", email="creator@bc.edu", password="pw-123456")
+        self.driver = User.objects.create_user("driver", email="driver@bc.edu", password="pw-123456")
+        self.passenger = User.objects.create_user("rider", email="rider@bc.edu", password="pw-123456")
+
+    def test_ride_request_claimed_by_driver_with_seats(self):
+        ride = make_event(self.creator, event_type=Event.REQUEST, location="", ride_setting="",
+                          origin="Chestnut Hill", destination="Logan Airport")
+        Rsvp.objects.create(event=ride, user=self.driver, status=Rsvp.GOING, seats_offered=2)
+        self.assertEqual(ride.claimed_by, self.driver)
+
+    def test_passenger_does_not_claim_ride(self):
+        ride = make_event(self.creator, event_type=Event.REQUEST, location="", ride_setting="",
+                          origin="Chestnut Hill", destination="Logan Airport")
+        Rsvp.objects.create(event=ride, user=self.passenger, status=Rsvp.GOING, seats_offered=0)
+        self.assertIsNone(ride.claimed_by)
+
+    def test_waitlisted_driver_does_not_claim_ride(self):
+        ride = make_event(self.creator, event_type=Event.REQUEST, location="", ride_setting="",
+                          origin="Chestnut Hill", destination="Logan Airport")
+        Rsvp.objects.create(event=ride, user=self.driver, status=Rsvp.WAITLIST, seats_offered=2)
+        self.assertIsNone(ride.claimed_by)
+
+    def test_only_ride_requests_get_claimed(self):
+        social = make_event(self.creator, ride_setting=Event.DRIVERS_WELCOME)
+        Rsvp.objects.create(event=social, user=self.driver, status=Rsvp.GOING, seats_offered=2)
+        self.assertIsNone(social.claimed_by)
+
+    def test_full_applies_to_every_type_with_capacity(self):
+        social = make_event(self.creator, capacity=1)
+        share = make_event(self.creator, event_type=Event.RIDESHARE, location="", ride_setting="",
+                           origin="Chestnut Hill", destination="Logan Airport", capacity=1)
+        ride = make_event(self.creator, event_type=Event.REQUEST, location="", ride_setting="",
+                          origin="Chestnut Hill", destination="Logan Airport", capacity=1)
+        for event in (social, share, ride):
+            with self.subTest(event_type=event.event_type):
+                self.assertFalse(event.is_full)
+                Rsvp.objects.create(event=event, user=self.passenger, status=Rsvp.GOING)
+                self.assertTrue(event.is_full)
+
+    def test_no_capacity_is_never_full(self):
+        event = make_event(self.creator)
+        Rsvp.objects.create(event=event, user=self.passenger, status=Rsvp.GOING)
+        self.assertFalse(event.is_full)
+
+    def test_feed_shows_full_for_every_type(self):
+        for event_type, extra in [
+            (Event.SOCIAL, {"location": "Mods"}),
+            (Event.RIDESHARE, {"origin": "Chestnut Hill", "destination": "Logan Airport"}),
+            (Event.REQUEST, {"origin": "Chestnut Hill", "destination": "Logan Airport"}),
+        ]:
+            with self.subTest(event_type=event_type):
+                ev = make_event(self.creator, title=f"Full {event_type}", event_type=event_type,
+                                capacity=1, ride_setting="", **extra)
+                Rsvp.objects.create(event=ev, user=self.passenger, status=Rsvp.GOING)
+        response = self.client.get(reverse("events"))
+        self.assertContains(response, 'class="event-full"', count=3)
+
+    def test_feed_shows_claimed_driver_on_ride_request(self):
+        ride = make_event(self.creator, title="Airport run", event_type=Event.REQUEST, location="",
+                          ride_setting="", origin="Chestnut Hill", destination="Logan Airport")
+        Rsvp.objects.create(event=ride, user=self.driver, status=Rsvp.GOING, seats_offered=3)
+        response = self.client.get(reverse("events"))
+        self.assertContains(response, "Claimed by driver")
+
+    def test_detail_shows_full_and_claimed(self):
+        ride = make_event(self.creator, event_type=Event.REQUEST, location="", ride_setting="",
+                          origin="Chestnut Hill", destination="Logan Airport", capacity=1)
+        Rsvp.objects.create(event=ride, user=self.driver, status=Rsvp.GOING, seats_offered=1)
+        response = self.client.get(reverse("event_detail", args=[ride.id]))
+        self.assertContains(response, "Claimed by driver")
+        self.assertContains(response, 'class="event-full"')
+
+    def test_social_event_has_no_claimed_badge(self):
+        social = make_event(self.creator, title="Study night", ride_setting=Event.NO_RIDES)
+        Rsvp.objects.create(event=social, user=self.driver, status=Rsvp.GOING, seats_offered=0)
+        response = self.client.get(reverse("event_detail", args=[social.id]))
+        self.assertNotContains(response, "Claimed by")

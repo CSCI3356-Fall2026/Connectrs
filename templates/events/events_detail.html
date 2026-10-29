@@ -77,7 +77,14 @@
         <p>
             <strong>Capacity:</strong>
             {{ event.going }} of {{ event.capacity }} going
-            {% if is_full %}<span class="event-full">Full</span>{% endif %}
+            {% if event.is_full %}<span class="event-full">Full</span>{% endif %}
+        </p>
+    {% endif %}
+
+    {% if event.claimed_by %}
+        <p>
+            <strong>Driver:</strong>
+            <span class="event-claimed">Claimed by {{ event.claimed_by.username }}</span>
         </p>
     {% endif %}
 

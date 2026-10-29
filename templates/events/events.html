@@ -211,8 +211,12 @@
                             </span>
                         {% endif %}
 
-                        {% if event.capacity and event.going >= event.capacity %}
+                        {% if event.is_full %}
                             <span class="event-full">Full</span>
+                        {% endif %}
+
+                        {% if event.claimed_by %}
+                            <span class="event-claimed">Claimed by {{ event.claimed_by.username }}</span>
                         {% endif %}
 
                         {% if event.price_per_person is not None %}

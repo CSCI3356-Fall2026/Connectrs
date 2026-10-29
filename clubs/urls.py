@@ -11,4 +11,3 @@ urlpatterns = [
     path("<int:club_id>/leave/", views.club_leave, name="club_leave"),
     path("<int:club_id>/manage/", views.club_manage, name="club_manage"),
 ]
-print("urls written")

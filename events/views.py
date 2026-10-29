@@ -73,7 +73,7 @@ def events(request):
     tag = " ".join(request.GET.get("tag", "").lower().split())
     q = request.GET.get("q", "").strip()
 
-    qs = _with_counts(Event.objects.select_related("club").prefetch_related("tags"))
+    qs = _with_counts(Event.objects.select_related("club").prefetch_related("tags", "rsvps__user"))
     if TYPE_FILTERS[type_key]:
         qs = qs.filter(event_type=TYPE_FILTERS[type_key])
     qs = qs.filter(_date_q(when, today))
@@ -161,7 +161,7 @@ def create_event(request):
 def event_detail(request, event_id):
 
     event = get_object_or_404(
-        _with_counts(Event.objects.select_related("club").prefetch_related("tags")),
+        _with_counts(Event.objects.select_related("club").prefetch_related("tags", "rsvps__user")),
         id=event_id,
     )
 
@@ -178,7 +178,7 @@ def event_detail(request, event_id):
             "going_rsvps": [r for r in rsvps if r.status == Rsvp.GOING],
             "waitlist_rsvps": [r for r in rsvps if r.status == Rsvp.WAITLIST],
             "my_rsvp": my_rsvp,
-            "is_full": event.capacity is not None and event.going >= event.capacity,
+            "is_full": event.is_full,
         }
     )
 

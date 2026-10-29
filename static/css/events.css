@@ -702,7 +702,8 @@
     color: var(--color-card);
 }
 
-.event-full {
+.event-full,
+.event-claimed {
     display: inline-block;
     padding: 2px 10px;
     background: var(--color-brand-accent);
@@ -789,4 +790,10 @@
     object-fit: cover;
     border-radius: 12px;
     margin: 0 0 12px;
+}
+
+.event-claimed {
+    background: var(--color-card);
+    color: var(--color-brand-primary);
+    border: 1px solid var(--color-brand-primary);
 }

@@ -108,6 +108,28 @@ class Event(models.Model):
             return ""
         return dict(self.RIDE_SETTINGS).get(self.ride_setting, "")
 
+    @property
+    def is_full(self):
+        """True when the capacity is reached. Events with no capacity are never full.
+        Uses the going count from the view if there is one, so lists don't run extra queries."""
+        if self.capacity is None:
+            return False
+        going = getattr(self, "going", None)
+        if going is None:
+            going = sum(1 for r in self.rsvps.all() if r.status == Rsvp.GOING)
+        return going >= self.capacity
+
+    @property
+    def claimed_by(self):
+        """Ride requests only: the user who claimed the ride. A driver claims it by going
+        with at least one seat. The earliest such driver is returned. None otherwise."""
+        if self.event_type != self.REQUEST:
+            return None
+        drivers = [r for r in self.rsvps.all() if r.status == Rsvp.GOING and r.seats_offered > 0]
+        if not drivers:
+            return None
+        return min(drivers, key=lambda r: (r.created_at, r.id)).user
+
     def has_room(self):
         """True if one more person can go without waitlisting. Reads the database,
         so call it inside a transaction that locks the event row."""
