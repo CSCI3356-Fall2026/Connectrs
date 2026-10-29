@@ -13,14 +13,14 @@
         <!-- Navigation -->
         <div class="navbar-links">
             <a href="{% url 'home' %}#how-it-works">About</a>
-            <a href="{% url 'connections' %}">Community</a>
+            <a href="{% url 'connections' %}"{% if '/community/' in request.path %} class="active" aria-current="page"{% endif %}>Community</a>
 
-            <a href="{% url 'events' %}">Events</a>
+            <a href="{% url 'events' %}"{% if '/events/' in request.path %} class="active" aria-current="page"{% endif %}>Events</a>
 
-           {% if user.is_authenticated %}
-                <a href="{% url 'profile' %}">Profile</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}"{% if '/profile/' in request.path %} class="active" aria-current="page"{% endif %}>Profile</a>
             {% else %}
-                <a href="{% provider_login_url 'google' %}">Login</a>
+                <a href="{% provider_login_url 'google' %}"{% if '/accounts/' in request.path %} class="active" aria-current="page"{% endif %}>Login</a>
             {% endif %}
 
             <a href="{% url 'events' %}?type=rideshare" class="btn btn-primary btn-nav">Ride Now {% include "arrow.html" %}</a>
