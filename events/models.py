@@ -87,6 +87,10 @@ class Event(models.Model):
 
     tags = models.ManyToManyField(Tag, related_name="events", blank=True)
 
+    # Optional photo for any event type. Stored in the private media folder and
+    # only served to signed-in students through events/<id>/photo/.
+    photo = models.FileField(upload_to="event_photos/%Y/%m/", blank=True, null=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property

@@ -1,3 +1,4 @@
+import os
 import re
 from decimal import Decimal, InvalidOperation
 
@@ -14,6 +15,28 @@ DATE_FORMATS = ["%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y", "%b %d, %Y", "%B %d, %Y"]
 TIME_FORMATS = ["%H:%M", "%H:%M:%S", "%I:%M %p", "%I:%M%p", "%I %p", "%I%p"]
 
 MAX_CAPACITY = 1000
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+
+# Allowed photo types, by file extension, and the first bytes each one must start with
+PHOTO_TYPES = {
+    ".jpg": "jpeg",
+    ".jpeg": "jpeg",
+    ".png": "png",
+    ".gif": "gif",
+    ".webp": "webp",
+}
+
+
+def _has_image_signature(head, kind):
+    if kind == "jpeg":
+        return head.startswith(b"\xff\xd8\xff")
+    if kind == "png":
+        return head.startswith(b"\x89PNG\r\n\x1a\n")
+    if kind == "gif":
+        return head[:6] in (b"GIF87a", b"GIF89a")
+    if kind == "webp":
+        return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+    return False
 MAX_PRICE = Decimal("9999.99")
 
 # Tags creators can tick. Custom tags can be typed in addition.
@@ -143,6 +166,7 @@ class EventForm(forms.ModelForm):
             "club",
             "title",
             "description",
+            "photo",
             "date",
             "time",
             "location",
@@ -164,7 +188,12 @@ class EventForm(forms.ModelForm):
             "destination": "Where the ride is going.",
         }
 
+        help_texts = {
+            **{"photo": "Optional. JPG, PNG, GIF, or WebP, 5 MB max."},
+        }
+
         widgets = {
+            "photo": forms.ClearableFileInput(attrs={"accept": ".jpg,.jpeg,.png,.gif,.webp"}),
             "title": forms.TextInput(attrs={"maxlength": 100, "placeholder": "Friday study break"}),
             "description": forms.Textarea(attrs={"rows": 4, "placeholder": "What's the plan?"}),
             "location": forms.TextInput(attrs={"maxlength": 200, "placeholder": "Corcoran Commons"}),
@@ -180,7 +209,11 @@ class EventForm(forms.ModelForm):
         self.fields["date"].widget.attrs["min"] = timezone.localdate().isoformat()
 
         # Only clubs the user manages can be picked. No clubs, no club field.
-        managed = user.managed_clubs.all() if user and user.is_authenticated else Club.objects.none()
+        # Only approved clubs can post events
+        managed = (
+            user.managed_clubs.filter(status=Club.ACTIVE)
+            if user and user.is_authenticated else Club.objects.none()
+        )
         if managed.exists():
             self.fields["club"].queryset = managed
         else:
@@ -206,6 +239,24 @@ class EventForm(forms.ModelForm):
         if not title:
             raise ValidationError("Give your event a title.")
         return title
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get("photo")
+        if not photo:
+            return photo
+
+        kind = PHOTO_TYPES.get(os.path.splitext(photo.name.lower())[1])
+        if kind is None:
+            raise ValidationError("Upload a JPG, PNG, GIF, or WebP image.")
+        if photo.size > MAX_PHOTO_BYTES:
+            raise ValidationError("The photo must be 5 MB or smaller.")
+
+        # Check the file's contents, not just its name
+        head = photo.read(12)
+        photo.seek(0)
+        if not _has_image_signature(head, kind):
+            raise ValidationError("That file isn't a valid image.")
+        return photo
 
     def clean_date(self):
         date = self.cleaned_data.get("date")

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-narrow">
+
+    <h1>{{ club.name }}</h1>
+
+    {% if club.status != "ACTIVE" %}
+        <p class="form-intro">This club is waiting for admin approval. Members can't join until it's approved.</p>
+    {% endif %}
+
+    <p>
+        <strong>Ambassadors:</strong>
+        {% for manager in club.managers.all %}{{ manager.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+    </p>
+
+    <p>
+        <strong>Joining:</strong> {{ club.get_join_policy_display }}
+    </p>
+
+    <p>
+        <strong>Members:</strong>
+        {% for membership in members %}{{ membership.user.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+    </p>
+
+    {% if club.status == "ACTIVE" %}
+        <div class="rsvp-action">
+            {% if my_status == "MEMBER" %}
+                <form method="POST" action="{% url 'club_leave' club.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Leave club</button>
+                </form>
+            {% elif my_status == "REQUESTED" %}
+                <p class="rsvp-status">Request sent. Waiting for an ambassador.</p>
+            {% elif not is_manager %}
+                <form method="POST" action="{% url 'club_join' club.id %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% if club.join_policy == "OPEN" %}Join{% else %}Request to join{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if is_manager %}
+        <section class="profile-card">
+            <h2>Ambassador tools</h2>
+
+            <h3>Join requests</h3>
+            {% for membership in join_requests %}
+                <p>
+                    {{ membership.user.username }}
+                    <form method="POST" action="{% url 'club_manage' club.id %}" style="display:inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="membership_id" value="{{ membership.id }}">
+                        <button type="submit" name="action" value="accept">Accept</button>
+                        <button type="submit" name="action" value="decline">Decline</button>
+                    </form>
+                </p>
+            {% empty %}
+                <p>No pending requests.</p>
+            {% endfor %}
+
+            <h3>Members</h3>
+            {% for membership in members %}
+                <p>
+                    {{ membership.user.username }}
+                    <form method="POST" action="{% url 'club_manage' club.id %}" style="display:inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="membership_id" value="{{ membership.id }}">
+                        <button type="submit" name="action" value="remove">Remove</button>
+                    </form>
+                </p>
+            {% empty %}
+                <p>No members yet.</p>
+            {% endfor %}
+
+            <h3>Who can join</h3>
+            <form method="POST" action="{% url 'club_manage' club.id %}">
+                {% csrf_token %}
+                <select name="join_policy">
+                    {% for value, label in policy_choices %}
+                        <option value="{{ value }}" {% if value == club.join_policy %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" name="action" value="policy">Save</button>
+            </form>
+        </section>
+    {% endif %}
+
+</section>
+
+{% endblock %}

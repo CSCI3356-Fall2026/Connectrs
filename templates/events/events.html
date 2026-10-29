@@ -106,6 +106,10 @@
                     </div>
 
 
+                    {% if event.photo and user.is_authenticated %}
+                        <img src="{% url 'event_photo' event.id %}" alt="" class="event-photo">
+                    {% endif %}
+
                     <h2>
                         {{ event.title }}
                     </h2>

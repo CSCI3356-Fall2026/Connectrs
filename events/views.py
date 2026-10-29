@@ -1,9 +1,11 @@
+import mimetypes
 from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -130,7 +132,7 @@ def create_event(request):
 
     if request.method == "POST":
 
-        form = EventForm(request.POST, user=request.user)
+        form = EventForm(request.POST, request.FILES, user=request.user)
 
         if form.is_valid():
 
@@ -178,6 +180,16 @@ def event_detail(request, event_id):
             "is_full": event.capacity is not None and event.going >= event.capacity,
         }
     )
+
+
+@login_required(login_url="account_login")
+def event_photo(request, event_id):
+    # Photos are private: only signed-in students can see them
+    event = get_object_or_404(Event, id=event_id)
+    if not event.photo:
+        raise Http404("This event has no photo.")
+    content_type = mimetypes.guess_type(event.photo.name)[0] or "application/octet-stream"
+    return FileResponse(event.photo.open("rb"), content_type=content_type)
 
 
 def _promote_from_waitlist(event):

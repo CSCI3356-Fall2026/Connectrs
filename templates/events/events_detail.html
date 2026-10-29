@@ -11,6 +11,10 @@
         {{ event.description }}
     </p>
 
+    {% if event.photo and user.is_authenticated %}
+        <img src="{% url 'event_photo' event.id %}" alt="Photo for {{ event.title }}" class="event-photo">
+    {% endif %}
+
     {% if event.tags.all %}
         <div class="event-tags">
             {% for tag in event.tags.all %}
