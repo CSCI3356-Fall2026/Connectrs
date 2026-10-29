@@ -137,4 +137,8 @@
 
   --font-body: "Inria Serif", Georgia, "Times New Roman", serif; /* Body Font */
   --font-display: "Iosevka Charon", "Arial Narrow", sans-serif; /* Header Font */
+  --font-size-page-title: clamp(44px, 5.6vw, 80px);
+  --font-size-body: 16px;
+  --font-size-small: 14px;
+  --font-size-control: 16px;
 }

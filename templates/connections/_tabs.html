@@ -1,0 +1,13 @@
+<div class="conn-tabs-row">
+    <nav class="conn-tabs" aria-label="Connections">
+        {% for t in tabs %}
+            <a href="{{ t.url }}" class="conn-tab{% if t.active %} is-active{% endif %}"{% if t.active %} aria-current="page"{% endif %}>
+                {{ t.label }} <span class="conn-count">{{ t.count }}</span>
+            </a>
+        {% endfor %}
+        <a href="{% url 'inbox' %}" class="conn-tab{% if messages_active %} is-active{% endif %}"{% if messages_active %} aria-current="page"{% endif %}>
+            Messages{% if unread_count %} <span class="conn-count conn-count--alert" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}
+        </a>
+    </nav>
+    <p class="conn-tagline">Boston College · Eagles, connected.</p>
+</div>

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="conn-page">
+
+    <header class="conn-header">
+        <div>
+            <h1>Messages</h1>
+            <p>Plan a ride, or just say hello.</p>
+        </div>
+    </header>
+
+    <div class="conn-wrap">
+
+        {% include "connections/_tabs.html" with messages_active=True %}
+
+        <div class="dm{% if active %} dm--open{% endif %}">
+
+            <aside class="dm-list" aria-label="Conversations">
+                {% for c in conversations %}
+                    <a href="{% url 'thread' c.person.id %}"
+                       class="dm-convo{% if active and c.person.id == active.id %} is-active{% endif %}{% if c.unread %} is-unread{% endif %}"
+                       {% if active and c.person.id == active.id %}aria-current="page"{% endif %}>
+                        <span class="conn-avatar conn-avatar--{{ c.person.color }}" aria-hidden="true">{{ c.person.initials }}</span>
+                        <span class="dm-convo-text">
+                            <span class="dm-convo-top">
+                                <span class="conn-name">{{ c.person.name }}</span>
+                                <span class="dm-time">{{ c.when }}</span>
+                            </span>
+                            <span class="dm-preview">
+                                {% if c.last %}{% if c.last_is_mine %}You: {% endif %}{{ c.last.body|truncatechars:70 }}{% else %}Say hello to {{ c.person.first }}{% endif %}
+                            </span>
+                        </span>
+                        {% if c.unread %}<span class="dm-unread" aria-label="{{ c.unread }} unread">{{ c.unread }}</span>{% endif %}
+                    </a>
+                {% empty %}
+                    <p class="dm-list-empty">
+                        No conversations yet. Accept a request on
+                        <a href="{% url 'connections' %}">Connections</a> to start one.
+                    </p>
+                {% endfor %}
+            </aside>
+
+            <section class="dm-thread" aria-label="{% if active %}Conversation with {{ active.name }}{% else %}Conversation{% endif %}">
+                {% if active %}
+                    <header class="dm-thread-head">
+                        <a href="{% url 'inbox' %}" class="dm-back" aria-label="Back to conversations">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                        </a>
+                        {% include "connections/_person.html" with p=active %}
+                    </header>
+
+                    <div class="dm-messages" id="dm-messages">
+                        {% for m in thread %}
+                            {% if m.day %}<p class="dm-day">{{ m.day }}</p>{% endif %}
+                            <div class="dm-msg{% if m.mine %} is-mine{% endif %}">
+                                <p class="dm-bubble">{{ m.body|linebreaksbr }}</p>
+                                <span class="dm-stamp">{{ m.time }}</span>
+                            </div>
+                        {% empty %}
+                            <p class="dm-start">You and {{ active.first }} are connected. Send the first message.</p>
+                        {% endfor %}
+                    </div>
+
+                    <form method="post" class="dm-compose">
+                        {% csrf_token %}
+                        <label for="dm-body" class="conn-sr-only">Message {{ active.name }}</label>
+                        <textarea id="dm-body" name="body" rows="1" maxlength="2000" placeholder="Message {{ active.first }}" required></textarea>
+                        <button type="submit" class="conn-btn conn-btn--solid">Send</button>
+                    </form>
+                {% else %}
+                    <div class="dm-placeholder">
+                        <p>Pick a conversation to start chatting.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Show the newest message, and send with Enter (Shift+Enter adds a new line)
+    (function () {
+        var list = document.getElementById("dm-messages");
+        if (list) list.scrollTop = list.scrollHeight;
+
+        var box = document.getElementById("dm-body");
+        if (!box) return;
+        box.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                if (box.value.trim()) box.form.requestSubmit();
+            }
+        });
+        box.addEventListener("input", function () {
+            box.style.height = "auto";
+            box.style.height = Math.min(box.scrollHeight, 160) + "px";
+        });
+    })();
+</script>
+{% endblock %}
+
