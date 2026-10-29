@@ -167,3 +167,11 @@ SOCIALACCOUNT_PROVIDERS = {
         'AUTH_PARAMS': {'hd': 'bc.edu'},
     }
 }
+
+# Optional per-developer overrides. local_settings.py is git-ignored, so anything
+# here stays on your machine and never affects teammates or production.
+# Use it to work without Google OAuth locally (see local_settings.py.example).
+try:
+    from .local_settings import *  # noqa: F401,F403
+except ImportError:
+    pass

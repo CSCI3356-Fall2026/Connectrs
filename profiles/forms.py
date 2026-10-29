@@ -1,9 +1,65 @@
+import re
+
 from django import forms
-from .models import Profile
+from .models import Interest, Profile
+
+# Tags are lowercase-normalized for storage; displayed title-cased.
+TAG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9 \-]{0,38}$")
+MAX_INTERESTS = 12
+
+
+def normalize_tag(raw):
+    return " ".join(raw.lower().split())
+
+
+# Class year options, most-recent first (2030 down to 2027).
+CLASS_YEAR_CHOICES = [('', 'Select year')] + [(y, y) for y in range(2030, 2026, -1)]
 
 
 class ProfileForm(forms.ModelForm):
     remove_photo = forms.BooleanField(required=False, label='Remove current photo')
+
+    # Interests: pick several from a dropdown, or add your own. The real widget
+    # (a multi-select) is hidden and enhanced by JS; it stays usable without JS.
+    interest_tags = forms.ModelMultipleChoiceField(
+        queryset=Interest.objects.filter(category=Interest.INTEREST),
+        required=False, label='Interests',
+        widget=forms.SelectMultiple(attrs={'data-tag-existing': '', 'data-multiple': '1'}),
+    )
+    new_interest_tags = forms.CharField(
+        required=False, label='Add your own interest',
+        widget=forms.TextInput(attrs={'placeholder': 'Type a tag and press Enter'}),
+    )
+
+    # Class year is a dropdown limited to the current cohort range.
+    class_year = forms.TypedChoiceField(
+        choices=CLASS_YEAR_CHOICES, coerce=int, label='Class year',
+    )
+
+    # Music vibe: exactly one, chosen from a dropdown, or add your own.
+    music_tag = forms.ModelChoiceField(
+        queryset=Interest.objects.filter(category=Interest.MUSIC),
+        required=False, label='Music vibe', empty_label='No preference',
+        widget=forms.Select(attrs={'data-tag-existing': '', 'data-multiple': '0'}),
+    )
+    new_music_tag = forms.CharField(
+        required=False, label='Add your own music vibe',
+        widget=forms.TextInput(attrs={'placeholder': 'Type a vibe and press Enter'}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The slider is optional; a missing value just means "not set".
+        self.fields['conversation_level'].required = False
+        # Pre-select what the profile already has.
+        if self.instance and self.instance.pk:
+            self.initial.setdefault(
+                'interest_tags',
+                list(self.instance.tags_in(Interest.INTEREST).values_list('pk', flat=True)),
+            )
+            music = self.instance.music_tag
+            if music:
+                self.initial.setdefault('music_tag', music.pk)
 
     def clean_photo(self):
         photo = self.cleaned_data.get('photo')
@@ -13,19 +69,90 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ['class_year', 'major', 'second_major', 'bio', 'photo']
-        labels = {'class_year': 'Class year', 'major': 'Major', 'second_major': 'Second major (optional)',
-                  'bio': 'About me (optional, up to 500 characters)', 'photo': 'Photo (optional)'}
-        widgets = {'class_year': forms.NumberInput(attrs={'min': 1900, 'max': 2100}),
-                   'bio': forms.Textarea(attrs={'rows': 4}),
-                   'photo': forms.FileInput(attrs={'accept': 'image/*'})}
+        # second_major is kept on the model but no longer edited: the one Major
+        # field now holds everything (e.g. "Computer Science & Economics").
+        fields = ['class_year', 'major', 'bio', 'photo',
+                  'conversation_level', 'push_notifications', 'luggage_space_required']
+        labels = {'class_year': 'Class year', 'major': 'Major',
+                  'bio': 'About me (optional, up to 500 characters)', 'photo': 'Photo (optional)',
+                  'conversation_level': 'Conversation level',
+                  'push_notifications': 'Push notifications',
+                  'luggage_space_required': 'Luggage space required'}
+        help_texts = {
+            'major': 'List one or more, e.g. “Computer Science & Economics”.',
+            'push_notifications': 'Receive real-time ride updates, confirmations, and chat alerts.',
+            'luggage_space_required': 'Show driver offerings with sufficient trunk space by default.',
+        }
+        widgets = {
+            'major': forms.TextInput(attrs={'placeholder': 'Computer Science & Economics'}),
+            'bio': forms.Textarea(attrs={'rows': 4}),
+            'photo': forms.FileInput(attrs={'accept': 'image/*'}),
+            # Rendered as a compact 1-5 slider (0 handled as "not set" in the template).
+            'conversation_level': forms.NumberInput(
+                attrs={'type': 'range', 'min': 1, 'max': 5, 'step': 1, 'class': 'convo-slider'}
+            ),
+        }
+
+    def _clean_new_names(self, field_name, multiple):
+        """Parse, validate and normalize comma-separated free-text tag(s)."""
+        names = []
+        for part in (self.cleaned_data.get(field_name) or '').split(','):
+            name = normalize_tag(part)
+            if not name:
+                continue
+            if not TAG_PATTERN.match(name):
+                self.add_error(
+                    field_name,
+                    f"'{part.strip()}' isn't a valid tag. Use letters, numbers, "
+                    "spaces, or hyphens, up to 38 characters."
+                )
+                continue
+            if name not in names:
+                names.append(name)
+            if not multiple:
+                break  # music vibe takes only one
+        return names
+
+    def clean_conversation_level(self):
+        # The slider sends 1-5; a blank (never touched) comes through as 0/None.
+        level = self.cleaned_data.get('conversation_level')
+        return level or Profile.CONVERSATION_UNSET
 
     def clean(self):
         data = super().clean()
-        major = data.get('major', '')
-        second = data.get('second_major', '')
-        if second and major.casefold() == second.casefold():
-            self.add_error('second_major', 'Enter a different major or leave this blank.')
         if data.get('remove_photo') and self.files.get('photo'):
             self.add_error('photo', 'Choose a new photo or remove the current one, not both.')
+
+        # Interests: picked + newly typed, capped.
+        data['_new_interests'] = self._clean_new_names('new_interest_tags', multiple=True)
+        total = len(data.get('interest_tags') or []) + len(data['_new_interests'])
+        if total > MAX_INTERESTS:
+            self.add_error('new_interest_tags', f'Up to {MAX_INTERESTS} interests.')
+
+        # Music: at most one, from the dropdown or a single typed value.
+        data['_new_music'] = self._clean_new_names('new_music_tag', multiple=False)
+        if data.get('music_tag') and data['_new_music']:
+            self.add_error('new_music_tag', 'Pick an existing vibe or add one, not both.')
         return data
+
+    def save(self, commit=True):
+        profile = super().save(commit=commit)
+        if commit:
+            self.save_tags(profile)
+        return profile
+
+    def save_tags(self, profile):
+        """Write interests (many) and music vibe (one) into the M2M field.
+        Call after the profile has a primary key."""
+        chosen = list(self.cleaned_data.get('interest_tags') or [])
+        for name in self.cleaned_data.get('_new_interests', []):
+            tag, _ = Interest.objects.get_or_create(category=Interest.INTEREST, name=name)
+            chosen.append(tag)
+
+        music = self.cleaned_data.get('music_tag')
+        for name in self.cleaned_data.get('_new_music', []):
+            music, _ = Interest.objects.get_or_create(category=Interest.MUSIC, name=name)
+        if music:
+            chosen.append(music)
+
+        profile.interests.set(chosen)

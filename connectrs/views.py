@@ -61,6 +61,7 @@ def profile(request):
         if form.cleaned_data['remove_photo']:
             student_profile.photo = ''
         student_profile.save()
+        form.save_tags(student_profile)
         if old_photo and old_photo != student_profile.photo.name:
             transaction.on_commit(lambda: student_profile.photo.storage.delete(old_photo))
         return redirect('home' if first_setup else 'profile')
