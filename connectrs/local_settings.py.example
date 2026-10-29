@@ -1,0 +1,20 @@
+"""Template for per-developer overrides.
+
+Copy this to local_settings.py (which is git-ignored) to work locally without
+Google OAuth. settings.py imports local_settings.py at the end if it exists.
+
+    cp connectrs/local_settings.py.example connectrs/local_settings.py
+
+Then create a login you can use:
+
+    python manage.py createsuperuser
+
+Log in at /accounts/login/ (or the Django admin at /admin/) and open /profile/.
+"""
+
+# Turn Django's username/password login back on (production stays Google-only).
+SOCIALACCOUNT_ONLY = False
+SOCIALACCOUNT_LOGIN_ON_GET = False
+
+ACCOUNT_LOGIN_METHODS = {"username"}
+ACCOUNT_SIGNUP_FIELDS = ["username*", "password1*", "password2*"]

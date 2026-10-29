@@ -1,212 +1,441 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <div class="profile-page">
+    <div class="profile-page" data-profile-root>
         <a class="profile-back" href="{% url 'home' %}">← Back to home</a>
 
-        <!-- Profile Information -->
-        <section class="profile-card profile-header">
+        <!-- ============ SAVED / DISPLAY STATE ============ -->
+        <section class="profile-display" data-display>
+            <!-- Hero: gradient banner, overlapping avatar, identity + stats -->
+            <div class="hero-card">
+                <div class="hero-banner"></div>
 
-            <div class="profile-picture">
-                {% if student_profile.photo %}
-                <img src="{% url 'profile_photo' %}" alt="Your profile photo">
-                {% else %}
-                <span aria-label="Default avatar">{{ user.get_full_name|default:user.username|first|upper }}</span>
-                {% endif %}
-            </div>
+                <div class="hero-row">
+                    <div class="hero-avatar">
+                        {% if student_profile.photo %}
+                        <img src="{% url 'profile_photo' %}" alt="Your profile photo">
+                        {% else %}
+                        <span aria-label="Default avatar">{{ user.get_full_name|default:user.username|first|upper }}</span>
+                        {% endif %}
+                    </div>
 
-            <div class="profile-details">
-                <h1>{{ user.get_full_name|default:user.username }}</h1>
+                    <div class="hero-identity">
+                        <h1 class="hero-name">
+                            {{ user.get_full_name|default:user.username }}
+                            <span class="hero-badge">BC ⚡</span>
+                        </h1>
+                        {% if student_profile %}
+                        <p class="hero-tagline">{{ student_profile.major }}</p>
+                        <p class="hero-tagline muted">Class of {{ student_profile.class_year }}</p>
+                        {% else %}
+                        <p class="hero-tagline muted">Your profile isn’t set up yet.</p>
+                        {% endif %}
+                    </div>
 
-                {% if student_profile %}<p>Class of {{ student_profile.class_year }}</p>{% endif %}
+                    {% if student_profile %}
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-label">Interests</span>
+                            <span class="stat-value">{{ student_profile.interest_tags.count }}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Music vibe</span>
+                            <span class="stat-value">{{ student_profile.music_tag.label|default:"—" }}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Chat level</span>
+                            <span class="stat-value">{{ student_profile.conversation_label|default:"—" }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="hero-actions">
+                        <button type="button" class="btn-primary" data-edit-toggle>
+                            {% if student_profile %}Edit profile{% else %}Set up profile{% endif %}
+                        </button>
+                        <form method="post" action="{% url 'account_logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-ghost">Log out</button>
+                        </form>
+                    </div>
+                </div>
 
                 {% if student_profile %}
-                <p>{{ student_profile.major }}{% if student_profile.second_major %} · {{ student_profile.second_major }}{% endif %}</p>
-                {% else %}
-                <p>Complete your class year and major below.</p>
+                <nav class="profile-tabs" role="tablist">
+                    <button type="button" class="tab is-active" data-tab="about" role="tab">About</button>
+                    <button type="button" class="tab" data-tab="prefs" role="tab">Preferences</button>
+                </nav>
                 {% endif %}
             </div>
 
-            <div class="profile-actions">
-                <form method="post" action="{% url 'account_logout' %}">
-                    {% csrf_token %}
-                    <button type="submit">Log Out</button>
-                </form>
+            {% if student_profile %}
+            <!-- ABOUT TAB -->
+            <div class="tab-panel is-active" data-panel="about">
+                <div class="info-card">
+                    <h3>About me</h3>
+                    {% if student_profile.bio %}
+                    <p>{{ student_profile.bio|linebreaksbr }}</p>
+                    {% else %}
+                    <p class="muted">No bio added yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="info-card">
+                    <h3>Interests</h3>
+                    <div class="interests">
+                        {% for tag in student_profile.interest_tags %}
+                        <span class="tag tag-c{{ tag.color_index }}">{{ tag.label }}</span>
+                        {% empty %}
+                        <p class="muted">None yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
             </div>
 
+            <!-- PREFERENCES TAB -->
+            <div class="tab-panel" data-panel="prefs">
+                <div class="pref-grid">
+                    <div class="info-card">
+                        <h3>Music vibe</h3>
+                        {% if student_profile.music_tag %}
+                        <span class="tag tag-c{{ student_profile.music_tag.color_index }}">{{ student_profile.music_tag.label }}</span>
+                        {% else %}
+                        <p class="muted">No preference.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Conversation level</h3>
+                        {% if student_profile.conversation_level %}
+                        <div class="convo-readout">
+                            <div class="convo-readout-track">
+                                {% for i in "12345" %}
+                                <span class="convo-pip {% if forloop.counter <= student_profile.conversation_level %}filled{% endif %}"></span>
+                                {% endfor %}
+                            </div>
+                            <span class="convo-readout-label">{{ student_profile.conversation_label }}</span>
+                        </div>
+                        {% else %}
+                        <p class="muted">Not set.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-card info-card-row">
+                        <div>
+                            <h3>Push notifications</h3>
+                            <p class="muted">Ride updates, confirmations, and chat alerts.</p>
+                        </div>
+                        <span class="status-pill {% if student_profile.push_notifications %}is-on{% else %}is-off{% endif %}" role="status">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            {% if student_profile.push_notifications %}On{% else %}Off{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="info-card info-card-row">
+                        <div>
+                            <h3>Luggage space required</h3>
+                            <p class="muted">Prefer drivers with enough trunk space.</p>
+                        </div>
+                        <span class="status-pill {% if student_profile.luggage_space_required %}is-on{% else %}is-off{% endif %}" role="status">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            {% if student_profile.luggage_space_required %}On{% else %}Off{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <p class="club-request-link">
+                Representing a club? <a href="{% url 'request_club' %}">Request a club</a>
+                · <a href="{% url 'club_list' %}">Browse clubs</a>
+            </p>
         </section>
 
+        <!-- ============ EDIT STATE (form) ============ -->
+        <section class="profile-card profile-edit" data-edit {% if not student_profile %}data-open{% endif %}>
+            <div class="edit-head">
+                <h2>{% if student_profile %}Edit profile{% else %}Set up your profile{% endif %}</h2>
+                {% if student_profile %}
+                <button type="button" class="btn-ghost" data-edit-cancel>Cancel</button>
+                {% endif %}
+            </div>
 
-        <p class="club-request-link">
-            Representing a club? <a href="{% url 'request_club' %}">Request a club</a>
-            · <a href="{% url 'club_list' %}">Browse clubs</a>
-        </p>
-
-        <!-- Profile setup and editing -->
-        <section class="profile-card">
-            <h2>{% if student_profile %}Edit profile{% else %}Set up your profile{% endif %}</h2>
             <form method="post" enctype="multipart/form-data" class="profile-form">
                 {% csrf_token %}
                 {{ form.non_field_errors }}
-                {% for field in form %}
-                <div class="profile-field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {{ field.errors }}
+
+                <!-- Photo lives right under the avatar -->
+                <div class="photo-field">
+                    <div class="profile-picture profile-picture-edit">
+                        {% if student_profile.photo %}
+                        <img src="{% url 'profile_photo' %}" alt="Your profile photo">
+                        {% else %}
+                        <span aria-label="Default avatar">{{ user.get_full_name|default:user.username|first|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="photo-controls">
+                        <label class="photo-pick">
+                            <span>Change photo</span>
+                            {{ form.photo }}
+                        </label>
+                        {% if student_profile.photo %}
+                        <label class="photo-remove-btn">
+                            {{ form.remove_photo }}
+                            <span>Remove current photo</span>
+                        </label>
+                        {% endif %}
+                        {{ form.photo.errors }}
+                    </div>
                 </div>
-                {% endfor %}
-                <button type="submit">Save profile</button>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="{{ form.class_year.id_for_label }}">{{ form.class_year.label }}</label>
+                        {{ form.class_year }}
+                        {{ form.class_year.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.major.id_for_label }}">{{ form.major.label }}</label>
+                        {{ form.major }}
+                        <span class="field-help">{{ form.major.help_text }}</span>
+                        {{ form.major.errors }}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+                    {{ form.bio }}
+                    {{ form.bio.errors }}
+                </div>
+
+                <!-- Interests: one combined box — pick an existing one or type your own -->
+                <div class="field tag-picker" data-tag-picker>
+                    <span class="field-title">{{ form.interest_tags.label }}</span>
+                    <span class="field-help">Start typing to pick one, or add your own. Press Enter to add.</span>
+                    <input type="text" class="tag-add-input" data-tag-input
+                           list="interest-options"
+                           placeholder="Search or add an interest…"
+                           aria-label="Search or add an interest">
+                    <datalist id="interest-options">
+                        {% for tag in form.interest_tags.field.queryset %}
+                        <option value="{{ tag.label }}"></option>
+                        {% endfor %}
+                    </datalist>
+                    <div class="chip-cloud" data-tag-cloud></div>
+                    <div class="tag-fallback">{{ form.interest_tags }}</div>
+                    <input type="hidden" name="new_interest_tags"
+                           value="{{ form.new_interest_tags.value|default:'' }}" data-tag-new>
+                    {{ form.interest_tags.errors }}
+                    {{ form.new_interest_tags.errors }}
+                </div>
+
+                <!-- Music vibe: pick-one pills -->
+                <div class="field music-picker" data-music-picker>
+                    <span class="field-title">{{ form.music_tag.label }}</span>
+                    <span class="field-help">Pick the vibe. Tap again to clear.</span>
+                    <div class="pill-options">
+                        {% for tag in form.music_tag.field.queryset %}
+                        <button type="button" class="pill-option" data-music-pill data-pk="{{ tag.pk }}">{{ tag.label }}</button>
+                        {% endfor %}
+                    </div>
+                    <!-- Real single-select fallback; JS hides and drives it -->
+                    <div class="tag-fallback">{{ form.music_tag }}</div>
+                    {{ form.music_tag.errors }}
+                </div>
+
+                <!-- Conversation level: compact slider -->
+                <div class="field convo-field">
+                    <span class="field-title">{{ form.conversation_level.label }}</span>
+                    <div class="convo-row">
+                        <span class="convo-end">Quiet</span>
+                        <input type="range" name="conversation_level" min="1" max="5" step="1"
+                               class="convo-slider convo-slider-sm"
+                               value="{{ form.conversation_level.value|default:3 }}"
+                               list="convo-ticks" data-convo-slider>
+                        <span class="convo-end">Talkative</span>
+                        <span class="convo-current" data-convo-label>In between</span>
+                    </div>
+                    <datalist id="convo-ticks">
+                        <option value="1"></option><option value="2"></option>
+                        <option value="3"></option><option value="4"></option>
+                        <option value="5"></option>
+                    </datalist>
+                    {{ form.conversation_level.errors }}
+                </div>
+
+                <!-- Preference toggles -->
+                <div class="toggle-grid">
+                    <label class="toggle-tile">
+                        <span class="switch">
+                            {{ form.push_notifications }}
+                            <span class="switch-track"></span>
+                        </span>
+                        <span class="toggle-text">
+                            <span class="field-title">{{ form.push_notifications.label }}</span>
+                            <span class="field-help">{{ form.push_notifications.help_text }}</span>
+                        </span>
+                    </label>
+                    <label class="toggle-tile">
+                        <span class="switch">
+                            {{ form.luggage_space_required }}
+                            <span class="switch-track"></span>
+                        </span>
+                        <span class="toggle-text">
+                            <span class="field-title">{{ form.luggage_space_required.label }}</span>
+                            <span class="field-help">{{ form.luggage_space_required.help_text }}</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save profile</button>
+                </div>
             </form>
         </section>
 
-        <!-- About Me -->
-        <section class="profile-card about-section">
-
-            <h2>About Me</h2>
-            <p>A quick look at who I am and what I love</p>
-
-            <div class="about-box">
-
-                {% if student_profile.bio %}
-                <p>{{ student_profile.bio|linebreaksbr }}</p>
-                {% else %}
-                <p>No bio added yet. You can add one in the profile form above.</p>
-                {% endif %}
-
-                <h3>Interests</h3>
-
-                <div class="interests">
-                    <button type="button">Hiking</button>
-                    <button type="button">Coffee</button>
-                    <button type="button">Live Music</button>
-                    <button type="button">Photography</button>
-                    <button type="button">Sailing</button>
-                    <button type="button">Road Trips</button>
-                    <button type="button">Boston Foodie</button>
-                    <button type="button">Study Groups</button>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- Preferences -->
-        <section class="profile-card preferences-section">
-
-            <h2>Preferences</h2>
-            <p>Tailor your ride experience and environment</p>
-
-            <div class="preference-box">
-                <h3>Music Vibe</h3>
-
-                <button type="button">Silent</button>
-                <button type="button">Pop</button>
-                <button type="button">Indie</button>
-                <button type="button">Rap</button>
-                <button type="button">Country</button>
-            </div>
-
-
-            <div class="preference-box">
-                <h3>Conversation Level</h3>
-
-                <button type="button">Quiet</button>
-                <button type="button">Casual</button>
-                <button type="button">Talkative</button>
-            </div>
-
-
-            <div class="preference-box">
-                <h3>Push Notifications</h3>
-
-                <p>
-                    Receive real-time ride updates, confirmations, and chat alerts.
-                </p>
-
-                <button type="button">Enable</button>
-            </div>
-
-
-            <div class="preference-box">
-                <h3>Luggage Space Required</h3>
-
-                <p>
-                    Show driver offerings with sufficient trunk space by default.
-                </p>
-
-                <button type="button">Enable</button>
-            </div>
-
-        </section>
-
-
-        <!-- Recent Rides -->
-        <section class="profile-card rides-section">
-
-            <h2>Recent Rides</h2>
-            <p>History of your completed trips</p>
-
-            <div class="rides-box">
-
-                <div class="ride">
-                    <p>Today, 10:15 AM</p>
-
-                    <h3>
-                        Rubenstein Hall → Logan Airport
-                    </h3>
-
-                    <p>Split Uber</p>
-                    <p>$15.50</p>
-
-                    <button type="button">Completed</button>
-                </div>
-
-
-                <div class="ride">
-                    <p>Yesterday, 3:30 PM</p>
-
-                    <h3>
-                        Ignacio Hall → South Station
-                    </h3>
-
-                    <p>Student Driver</p>
-                    <p>$8.00</p>
-
-                    <button type="button">Completed</button>
-                </div>
-
-
-                <div class="ride">
-                    <p>Friday, Nov 14</p>
-
-                    <h3>
-                        Lower Dining Hall → Chestnut Hill Mall
-                    </h3>
-
-                    <p>Split Uber</p>
-                    <p>$3.00</p>
-
-                    <button type="button">Completed</button>
-                </div>
-
-
-                <div class="ride">
-                    <p>Tuesday, Nov 11</p>
-
-                    <h3>
-                        Logan Airport → Lower Campus
-                    </h3>
-
-                    <p>Student Driver</p>
-                    <p>$12.00</p>
-
-                    <button type="button">Completed</button>
-                </div>
-
-            </div>
-
-        </section>
-
     </div>
+
+    <script>
+    (function () {
+        var root = document.querySelector('[data-profile-root]');
+        root.classList.add('js-enhanced');
+
+        /* ---- Edit toggle: swap between display and form ---- */
+        var display = root.querySelector('[data-display]');
+        var edit = root.querySelector('[data-edit]');
+        var hasErrors = !!edit.querySelector('.errorlist, .nonfield');
+        var startOpen = edit.hasAttribute('data-open') || hasErrors;
+
+        function setEditing(on) {
+            edit.classList.toggle('is-open', on);
+            display.classList.toggle('is-hidden', on);
+            if (on) edit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        root.querySelectorAll('[data-edit-toggle]').forEach(function (b) {
+            b.addEventListener('click', function () { setEditing(true); });
+        });
+        root.querySelectorAll('[data-edit-cancel]').forEach(function (b) {
+            b.addEventListener('click', function () { setEditing(false); });
+        });
+        setEditing(startOpen);
+
+        /* ---- Display tabs (About / Preferences) ---- */
+        var tabs = root.querySelectorAll('.tab');
+        var panels = root.querySelectorAll('.tab-panel');
+        tabs.forEach(function (t) {
+            t.addEventListener('click', function () {
+                tabs.forEach(function (x) { x.classList.toggle('is-active', x === t); });
+                panels.forEach(function (p) { p.classList.toggle('is-active', p.dataset.panel === t.dataset.tab); });
+            });
+        });
+
+        /* ---- Helpers ---- */
+        function normalize(raw) { return raw.toLowerCase().replace(/\s+/g, ' ').trim(); }
+        function titleCase(s) { return s.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+
+        /* ---- Interests picker (one combined box: pick existing or type new) ---- */
+        root.querySelectorAll('[data-tag-picker]').forEach(function (picker) {
+            var input = picker.querySelector('[data-tag-input]');
+            var cloud = picker.querySelector('[data-tag-cloud]');
+            var existing = picker.querySelector('[data-tag-existing]');
+            var newStore = picker.querySelector('[data-tag-new]');
+            if (!input || !cloud || !existing || !newStore) return;
+
+            // Known existing interests: normalized name -> pk (from the real select)
+            var known = {};
+            Array.prototype.forEach.call(existing.options, function (opt) {
+                if (opt.value) known[normalize(opt.textContent)] = opt.value;
+            });
+            var chosen = [];
+
+            function seed() {
+                Array.prototype.forEach.call(existing.selectedOptions, function (opt) {
+                    if (opt.value) chosen.push({ pk: opt.value, name: opt.textContent });
+                });
+                (newStore.value || '').split(',').forEach(function (part) {
+                    var n = normalize(part);
+                    if (n) chosen.push({ pk: null, name: titleCase(n) });
+                });
+            }
+            function sync() {
+                Array.prototype.forEach.call(existing.options, function (opt) {
+                    opt.selected = chosen.some(function (c) { return c.pk && c.pk === opt.value; });
+                });
+                newStore.value = chosen.filter(function (c) { return !c.pk; })
+                    .map(function (c) { return normalize(c.name); }).join(', ');
+            }
+            function render() {
+                cloud.innerHTML = '';
+                chosen.forEach(function (c, i) {
+                    var chip = document.createElement('span');
+                    chip.className = 'chip is-on';
+                    var label = document.createElement('span');
+                    label.textContent = titleCase(c.name);
+                    var rm = document.createElement('button');
+                    rm.type = 'button'; rm.className = 'chip-remove';
+                    rm.setAttribute('aria-label', 'Remove ' + titleCase(c.name));
+                    rm.textContent = '×';
+                    rm.addEventListener('click', function () { chosen.splice(i, 1); sync(); render(); });
+                    chip.appendChild(label); chip.appendChild(rm); cloud.appendChild(chip);
+                });
+                sync();
+            }
+            function has(name) { return chosen.some(function (c) { return normalize(c.name) === normalize(name); }); }
+            function add(entry) { if (!entry.name || has(entry.name)) return; chosen.push(entry); render(); }
+
+            function commit() {
+                var n = normalize(input.value); input.value = '';
+                if (!n) return;
+                add(known[n] ? { pk: known[n], name: titleCase(n) } : { pk: null, name: titleCase(n) });
+            }
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); }
+            });
+            input.addEventListener('blur', commit);
+            seed(); render();
+        });
+
+        /* ---- Music vibe pills (pick one) ---- */
+        (function () {
+            var picker = root.querySelector('[data-music-picker]');
+            if (!picker) return;
+            var pills = picker.querySelectorAll('[data-music-pill]');
+            var existing = picker.querySelector('[data-tag-existing]');
+            if (!existing) return;
+
+            // Selected pk (if any) from the real select.
+            var currentPk = existing.value || '';
+
+            function selectPk(pk) {
+                currentPk = pk;
+                existing.value = pk;             // drives the real single-select
+                pills.forEach(function (p) { p.classList.toggle('is-on', p.dataset.pk === pk); });
+            }
+            function clearSelection() {
+                currentPk = '';
+                existing.value = '';
+                pills.forEach(function (p) { p.classList.remove('is-on'); });
+            }
+
+            pills.forEach(function (p) {
+                p.addEventListener('click', function () {
+                    if (p.dataset.pk === currentPk) { clearSelection(); }   // tap again to clear
+                    else { selectPk(p.dataset.pk); }
+                });
+            });
+
+            // Seed initial UI from server state.
+            if (currentPk) selectPk(currentPk);
+        })();
+
+        /* ---- Conversation slider live label ---- */
+        var slider = root.querySelector('[data-convo-slider]');
+        var cl = root.querySelector('[data-convo-label]');
+        if (slider && cl) {
+            var L = { 1: 'Quiet', 2: 'Mostly quiet', 3: 'In between', 4: 'Chatty', 5: 'Talkative' };
+            var up = function () { cl.textContent = L[slider.value] || ''; };
+            slider.addEventListener('input', up); up();
+        }
+    })();
+    </script>
 {% endblock %}

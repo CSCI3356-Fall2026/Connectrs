@@ -1,0 +1,203 @@
+/* ============================================================
+   Account pages (sign in / sign up / social confirm)
+   Styled to match the Connectrs brand system.
+   ============================================================ */
+
+.auth-page {
+  min-height: calc(100vh - 220px);
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 18px 48px -28px rgba(28, 46, 59, 0.45);
+}
+
+.auth-card.auth-card-narrow { max-width: 460px; }
+
+/* Header */
+.auth-head { text-align: center; margin-bottom: 26px; }
+
+.auth-head h1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  margin: 0 0 6px;
+  color: var(--color-text-primary);
+}
+
+.auth-head p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+}
+
+.auth-head p a {
+  color: var(--color-brand-secondary);
+  font-weight: 700;
+}
+
+/* Form fields */
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+.auth-field { display: flex; flex-direction: column; }
+
+.auth-field label {
+  font-family: var(--font-display);
+  font-size: var(--font-size-small);
+  margin-bottom: 6px;
+  color: var(--color-text-primary);
+}
+
+.auth-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+
+.auth-field input:focus-visible {
+  outline: 3px solid var(--color-brand-primary);
+  outline-offset: 1px;
+}
+
+.auth-field .helptext {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.auth-form .errorlist,
+.auth-nonfield-errors {
+  list-style: none;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(155, 64, 50, 0.1);
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+}
+
+.auth-field .errorlist {
+  background: none;
+  padding: 6px 0 0;
+  margin: 0;
+}
+
+.auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.auth-remember input { width: auto; }
+
+/* Buttons */
+.auth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: var(--font-size-control);
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.auth-btn-primary {
+  background: var(--color-brand-secondary);
+  color: #fff;
+}
+.auth-btn-primary:hover { background: #46201f; }
+
+.auth-btn-google {
+  background: #fff;
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+.auth-btn-google:hover { background: var(--color-background); }
+
+.auth-btn:focus-visible {
+  outline: 3px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.auth-btn .g-icon { width: 18px; height: 18px; flex: none; }
+
+/* Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* Social confirm page */
+.auth-confirm-note {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.auth-provider-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: var(--font-size-small);
+  color: var(--color-text-primary);
+  margin: 4px 0 20px;
+}
+
+.auth-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.auth-actions-row .auth-btn { flex: 1 1 140px; }
+
+.auth-foot {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.auth-foot a { color: var(--color-brand-secondary); }
+
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 22px; }
+}
