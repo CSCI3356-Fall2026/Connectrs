@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from profiles.models import Profile
 from profiles.forms import ProfileForm
+from django.http import FileResponse, Http404
+from django.db import transaction
 
 # can be replaced with database later
 POPULAR_ROUTES = [
@@ -48,15 +50,34 @@ def profile(request):
     student_profile = Profile.objects.filter(user=request.user).first()
     form = ProfileForm(
         request.POST if request.method == 'POST' else None,
+        request.FILES if request.method == 'POST' else None,
         instance=student_profile,
     )
+    old_photo = student_profile.photo.name if student_profile else ''
     if request.method == 'POST' and form.is_valid():
         first_setup = student_profile is None
         student_profile = form.save(commit=False)
         student_profile.user = request.user
+        if form.cleaned_data['remove_photo']:
+            student_profile.photo = ''
         student_profile.save()
+        if old_photo and old_photo != student_profile.photo.name:
+            transaction.on_commit(lambda: student_profile.photo.storage.delete(old_photo))
         return redirect('home' if first_setup else 'profile')
     return render(request, "profile.html", {
         'student_profile': student_profile,
         'form': form,
     })
+
+
+@login_required(login_url='account_login')
+def profile_photo(request):
+    student = Profile.objects.filter(user=request.user).first()
+    if not student or not student.photo:
+        raise Http404
+    try:
+        response = FileResponse(student.photo.open('rb'))
+    except FileNotFoundError:
+        raise Http404
+    response['Cache-Control'] = 'private, no-store'
+    return response
