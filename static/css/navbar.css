@@ -83,6 +83,22 @@
   color: var(--color-brand-accent);
 }
 
+.navbar-links a.active {
+  position: relative;
+  font-weight: 700;
+}
+
+.navbar-links a.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-brand-accent);
+}
+
 /* Ride Now button keeps button colors, not link colors */
 .navbar-links a.btn-nav {
   color: #fff;

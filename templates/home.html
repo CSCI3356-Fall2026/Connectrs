@@ -3,6 +3,11 @@
 
 {% block content %}
 
+<!-- landing page -->
+{% if show_landing %}
+  {% include "landing_modal.html" %}
+{% endif %}
+
 <!-- Hero -->
 <section class="hero">
   <div class="hero-inner">

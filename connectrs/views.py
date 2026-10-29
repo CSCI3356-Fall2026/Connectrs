@@ -42,6 +42,7 @@ def home(request):
         "routes": POPULAR_ROUTES,
         "steps": STEPS,
         "faqs": FAQS,
+        "show_landing": not request.user.is_authenticated,
     })
 
 
