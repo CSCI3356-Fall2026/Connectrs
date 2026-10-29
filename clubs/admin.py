@@ -3,19 +3,28 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import Club, ClubRequest
+from .models import Club, ClubMembership, ClubRequest
 
 
 def _decide(modeladmin, request, queryset, status):
     decided = 0
     for club_request in queryset.filter(status=ClubRequest.PENDING):
         if status == ClubRequest.APPROVED:
-            # Approving creates the club if it's new, and makes the requester a manager.
-            # If the club already exists, the requester is added to it.
-            club = Club.objects.filter(name__iexact=club_request.club_name).first()
+            # Approving makes the club active. The requester is its first ambassador.
+            club = club_request.club
             if club is None:
-                club = Club.objects.create(name=club_request.club_name)
+                # Older requests have no club yet
+                club = Club.objects.filter(name__iexact=club_request.club_name).first()
+                if club is None:
+                    club = Club(name=club_request.club_name)
+                club_request.club = club
+            club.status = Club.ACTIVE
+            club.save()
             club.managers.add(club_request.requester)
+        elif club_request.club is not None:
+            # Denied: the pending club is removed, which frees the name
+            club_request.club.delete()
+            club_request.club = None
 
         club_request.status = status
         club_request.decided_at = timezone.now()
@@ -67,7 +76,15 @@ class ClubRequestAdmin(admin.ModelAdmin):
 
 @admin.register(Club)
 class ClubAdmin(admin.ModelAdmin):
-    list_display = ("name", "created_at")
+    list_display = ("name", "status", "join_policy", "created_at")
+    list_filter = ("status", "join_policy")
     search_fields = ("name", "managers__email")
     filter_horizontal = ("managers",)
-    fields = ("name", "managers")
+    fields = ("name", "status", "join_policy", "managers")
+
+
+@admin.register(ClubMembership)
+class ClubMembershipAdmin(admin.ModelAdmin):
+    list_display = ("user", "club", "status", "created_at")
+    list_filter = ("status",)
+    search_fields = ("club__name", "user__email")
