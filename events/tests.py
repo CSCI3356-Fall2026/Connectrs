@@ -1,13 +1,26 @@
 from datetime import time, timedelta
 from decimal import Decimal
 
+import os
+import shutil
+import tempfile
+
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .forms import EventForm
+from .forms import EventForm, MAX_PHOTO_BYTES
 from .models import Event, Rsvp, Tag
+
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"0" * 32
+JPEG_BYTES = b"\xff\xd8\xff\xe0" + b"0" * 32
+
+
+def photo(name="cover.png", content=PNG_BYTES, size=None):
+    data = content if size is None else content + b"0" * size
+    return SimpleUploadedFile(name, data)
 
 
 def future_date():
@@ -543,3 +556,116 @@ class WaitlistTests(TestCase):
         response = self.client.get(reverse("events"))
         self.assertContains(response, "1 / 1 going")
         self.assertContains(response, "Full")
+
+
+class EventPhotoTests(TestCase):
+
+    def setUp(self):
+        self.tmp_media = tempfile.mkdtemp()
+        override = override_settings(MEDIA_ROOT=self.tmp_media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.addCleanup(shutil.rmtree, self.tmp_media, True)
+        self.student = User.objects.create_user("student", email="student@bc.edu", password="pw-123456")
+        self.other = User.objects.create_user("other", email="other@bc.edu", password="pw-123456")
+
+    def form(self, files=None, **overrides):
+        data = event_data(**overrides)
+        return EventForm(data=data, files=files or {}, user=self.student)
+
+    def test_photo_is_optional_for_every_type(self):
+        for data in (event_data(), ride_data(), ride_data(event_type=Event.RIDESHARE)):
+            with self.subTest(event_type=data["event_type"]):
+                form = self.form(**data)
+                self.assertTrue(form.is_valid(), form.errors)
+
+    def test_photo_accepted_for_every_type(self):
+        cases = [
+            event_data(),
+            ride_data(),
+            ride_data(event_type=Event.RIDESHARE),
+        ]
+        for data in cases:
+            with self.subTest(event_type=data["event_type"]):
+                form = EventForm(data=data, files={"photo": photo()}, user=self.student)
+                self.assertTrue(form.is_valid(), form.errors)
+
+    def test_jpeg_accepted(self):
+        form = EventForm(data=event_data(), files={"photo": photo("a.jpg", JPEG_BYTES)}, user=self.student)
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_non_image_extension_rejected(self):
+        form = EventForm(data=event_data(), files={"photo": photo("virus.exe")}, user=self.student)
+        self.assertFalse(form.is_valid())
+        self.assertIn("photo", form.errors)
+
+    def test_fake_image_contents_rejected(self):
+        form = EventForm(
+            data=event_data(),
+            files={"photo": photo("fake.png", content=b"<script>alert(1)</script>")},
+            user=self.student,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("photo", form.errors)
+
+    def test_oversized_photo_rejected(self):
+        form = EventForm(
+            data=event_data(),
+            files={"photo": photo("big.png", size=MAX_PHOTO_BYTES)},
+            user=self.student,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("photo", form.errors)
+
+    def test_create_view_saves_photo_privately(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("create_event"), {**event_data(), "photo": photo()})
+        event = Event.objects.get(title="Test event")
+        self.assertTrue(event.photo.name.startswith("event_photos/"))
+        self.assertTrue(os.path.exists(os.path.join(self.tmp_media, event.photo.name)))
+
+    def test_photo_endpoint_requires_sign_in(self):
+        event = make_event(self.student, photo=photo_path_for_event(self.tmp_media))
+        response = self.client.get(reverse("event_photo", args=[event.id]))
+        self.assertEqual(response.status_code, 302)
+
+    def test_signed_in_student_can_view_photo(self):
+        event = make_event(self.student, photo=photo_path_for_event(self.tmp_media))
+        self.client.force_login(self.other)
+        response = self.client.get(reverse("event_photo", args=[event.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+
+    def test_event_without_photo_returns_404(self):
+        event = make_event(self.student)
+        self.client.force_login(self.other)
+        response = self.client.get(reverse("event_photo", args=[event.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_photo_not_served_from_public_media_path(self):
+        event = make_event(self.student, photo=photo_path_for_event(self.tmp_media))
+        response = self.client.get("/private_media/" + event.photo.name)
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_shows_photo_to_signed_in_only(self):
+        event = make_event(self.student, photo=photo_path_for_event(self.tmp_media))
+        url = reverse("event_detail", args=[event.id])
+        self.assertNotContains(self.client.get(url), 'class="event-photo"')
+        self.client.force_login(self.other)
+        self.assertContains(self.client.get(url), 'class="event-photo"')
+
+    def test_feed_shows_photo_to_signed_in_only(self):
+        make_event(self.student, photo=photo_path_for_event(self.tmp_media))
+        self.assertNotContains(self.client.get(reverse("events")), 'class="event-photo"')
+        self.client.force_login(self.other)
+        self.assertContains(self.client.get(reverse("events")), 'class="event-photo"')
+
+
+def photo_path_for_event(media_root):
+    """Writes a real file under the test media folder and returns its name for an Event."""
+    folder = os.path.join(media_root, "event_photos", "2026", "10")
+    os.makedirs(folder, exist_ok=True)
+    name = "event_photos/2026/10/test.png"
+    with open(os.path.join(media_root, name), "wb") as f:
+        f.write(PNG_BYTES)
+    return name

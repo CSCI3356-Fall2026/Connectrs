@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-narrow">
+
+    <h1>Clubs</h1>
+
+    <p class="form-intro">
+        Join a club to see its events and news. Some clubs let anyone join, and others
+        review requests from ambassadors first.
+    </p>
+
+    {% for row in rows %}
+        <article class="event-card">
+            <h2><a href="{% url 'club_detail' row.club.id %}">{{ row.club.name }}</a></h2>
+            <p class="event-description">
+                Ambassadors: {% for manager in row.club.managers.all %}{{ manager.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+            </p>
+            <p>
+                {{ row.club.member_count }} member{{ row.club.member_count|pluralize }}
+                · {{ row.club.get_join_policy_display }}
+            </p>
+
+            {% if row.my_status == "MEMBER" %}
+                <form method="POST" action="{% url 'club_leave' row.club.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Leave club</button>
+                </form>
+            {% elif row.my_status == "REQUESTED" %}
+                <p class="rsvp-status">Request sent. Waiting for an ambassador.</p>
+            {% else %}
+                <form method="POST" action="{% url 'club_join' row.club.id %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% if row.club.join_policy == "OPEN" %}Join{% else %}Request to join{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>No clubs yet. <a href="{% url 'request_club' %}">Request a club</a>.</p>
+    {% endfor %}
+
+</section>
+
+{% endblock %}

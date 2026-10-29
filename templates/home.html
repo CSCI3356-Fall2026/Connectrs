@@ -14,8 +14,8 @@
         is safe and trustworthy.
       </p>
       <div class="hero-actions">
-        <a href="#" class="btn btn-primary">Find a ride {% include "arrow.html" %}</a>
-        <a href="#" class="btn btn-secondary">Post a ride {% include "arrow.html" %}</a>
+        <a href="{% url 'events' %}?type=rideshare" class="btn btn-primary">Find a ride {% include "arrow.html" %}</a>
+        <a href="{% url 'create_event' %}?type=rideshare" class="btn btn-secondary">Post a ride {% include "arrow.html" %}</a>
       </div>
     </div>
 
@@ -60,7 +60,7 @@
     <div class="routes-intro">
       <h2>Popular Routes</h2>
       <p>The routes BC students request the most.</p>
-      <a href="#" class="btn btn-accent">Browse all rides {% include "arrow.html" %}</a>
+      <a href="{% url 'events' %}?type=rideshare" class="btn btn-accent">Browse all rides {% include "arrow.html" %}</a>
     </div>
 
     <ul class="route-list">

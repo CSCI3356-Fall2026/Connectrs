@@ -17,7 +17,7 @@ from connectrs.adapters import BCOnlyAdapter
 from events.forms import EventForm
 from events.models import Event
 from .forms import ClubRequestForm, MAX_DOCUMENT_BYTES
-from .models import Club, ClubRequest
+from .models import Club, ClubMembership, ClubRequest
 
 
 def pdf(name="proof.pdf", size=None):
@@ -235,7 +235,8 @@ class ClubAdminDecisionTests(ClubTestMixin, TestCase):
         club = Club.objects.create(name="Some Club")
         self.assertIn(Club, admin.site._registry)
         self.client.post(reverse("admin:clubs_club_change", args=[club.pk]), {
-            "name": "Some Club", "managers": [self.student.pk],
+            "name": "Some Club", "status": Club.ACTIVE, "join_policy": Club.OPEN,
+            "managers": [self.student.pk],
         })
         self.assertEqual(list(club.managers.all()), [self.student])
 
@@ -344,3 +345,124 @@ class ClubPostingTests(ClubTestMixin, TestCase):
         self.client.force_login(self.student)
         response = self.client.get(reverse("home"))
         self.assertRedirects(response, reverse("profile"))
+
+
+class ClubCreationTests(ClubTestMixin, TestCase):
+
+    def test_request_creates_pending_club_with_requester_as_ambassador(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("request_club"), {
+            "club_name": "Ski Club", "document": pdf(),
+        })
+        club = Club.objects.get(name="Ski Club")
+        self.assertEqual(club.status, Club.PENDING)
+        self.assertEqual(list(club.managers.all()), [self.student])
+        self.assertEqual(ClubRequest.objects.get().club, club)
+
+    def test_pending_club_is_not_listed(self):
+        Club.objects.create(name="Hidden", status=Club.PENDING)
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get(reverse("club_list")), "Hidden")
+
+    def test_denying_removes_pending_club_and_frees_name(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("request_club"), {"club_name": "Ski Club", "document": pdf()})
+        admin_user = User.objects.create_superuser("admin", "admin@bc.edu", "pw-123456")
+        self.client.force_login(admin_user)
+        request_obj = ClubRequest.objects.get()
+        self.client.post(reverse("admin:clubs_clubrequest_changelist"), {
+            "action": "deny_requests", "_selected_action": [request_obj.pk],
+        })
+        self.assertFalse(Club.objects.filter(name="Ski Club").exists())
+
+    def test_approving_activates_club(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("request_club"), {"club_name": "Ski Club", "document": pdf()})
+        admin_user = User.objects.create_superuser("admin", "admin@bc.edu", "pw-123456")
+        self.client.force_login(admin_user)
+        request_obj = ClubRequest.objects.get()
+        self.client.post(reverse("admin:clubs_clubrequest_changelist"), {
+            "action": "approve_requests", "_selected_action": [request_obj.pk],
+        })
+        self.assertEqual(Club.objects.get(name="Ski Club").status, Club.ACTIVE)
+
+
+class ClubMembershipTests(ClubTestMixin, TestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.ambassador = User.objects.create_user("amb", email="amb@bc.edu")
+        self.club = Club.objects.create(name="Chess Club", join_policy=Club.REQUEST)
+        self.club.managers.add(self.ambassador)
+        self.joiner = User.objects.create_user("joiner", email="joiner@bc.edu")
+
+    def test_request_policy_creates_pending_join_request(self):
+        self.client.force_login(self.joiner)
+        self.client.post(reverse("club_join", args=[self.club.id]))
+        membership = ClubMembership.objects.get(club=self.club, user=self.joiner)
+        self.assertEqual(membership.status, ClubMembership.REQUESTED)
+
+    def test_open_policy_joins_immediately(self):
+        self.club.join_policy = Club.OPEN
+        self.club.save()
+        self.client.force_login(self.joiner)
+        self.client.post(reverse("club_join", args=[self.club.id]))
+        self.assertEqual(
+            ClubMembership.objects.get(club=self.club, user=self.joiner).status,
+            ClubMembership.MEMBER,
+        )
+
+    def test_joining_twice_creates_one_membership(self):
+        self.client.force_login(self.joiner)
+        self.client.post(reverse("club_join", args=[self.club.id]))
+        self.client.post(reverse("club_join", args=[self.club.id]))
+        self.assertEqual(ClubMembership.objects.filter(club=self.club, user=self.joiner).count(), 1)
+
+    def test_cannot_join_pending_club(self):
+        pending = Club.objects.create(name="Pending", status=Club.PENDING)
+        self.client.force_login(self.joiner)
+        response = self.client.post(reverse("club_join", args=[pending.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_ambassador_accepts_and_declines(self):
+        accept = ClubMembership.objects.create(club=self.club, user=self.joiner, status=ClubMembership.REQUESTED)
+        other = User.objects.create_user("other", email="other@bc.edu")
+        decline = ClubMembership.objects.create(club=self.club, user=other, status=ClubMembership.REQUESTED)
+        self.client.force_login(self.ambassador)
+        self.client.post(reverse("club_manage", args=[self.club.id]), {"action": "accept", "membership_id": accept.id})
+        self.client.post(reverse("club_manage", args=[self.club.id]), {"action": "decline", "membership_id": decline.id})
+        accept.refresh_from_db()
+        self.assertEqual(accept.status, ClubMembership.MEMBER)
+        self.assertFalse(ClubMembership.objects.filter(pk=decline.pk).exists())
+
+    def test_ambassador_removes_member(self):
+        membership = ClubMembership.objects.create(club=self.club, user=self.joiner, status=ClubMembership.MEMBER)
+        self.client.force_login(self.ambassador)
+        self.client.post(reverse("club_manage", args=[self.club.id]), {"action": "remove", "membership_id": membership.id})
+        self.assertFalse(ClubMembership.objects.filter(pk=membership.pk).exists())
+
+    def test_member_cannot_manage(self):
+        membership = ClubMembership.objects.create(club=self.club, user=self.joiner, status=ClubMembership.MEMBER)
+        self.client.force_login(self.joiner)
+        response = self.client.post(reverse("club_manage", args=[self.club.id]), {"action": "remove", "membership_id": membership.id})
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(ClubMembership.objects.filter(pk=membership.pk).exists())
+
+    def test_ambassador_changes_join_policy(self):
+        self.client.force_login(self.ambassador)
+        self.client.post(reverse("club_manage", args=[self.club.id]), {"action": "policy", "join_policy": Club.OPEN})
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.join_policy, Club.OPEN)
+
+    def test_leave_removes_membership(self):
+        ClubMembership.objects.create(club=self.club, user=self.joiner, status=ClubMembership.MEMBER)
+        self.client.force_login(self.joiner)
+        self.client.post(reverse("club_leave", args=[self.club.id]))
+        self.assertFalse(ClubMembership.objects.filter(club=self.club, user=self.joiner).exists())
+
+    def test_detail_shows_manager_tools_only_to_ambassadors(self):
+        url = reverse("club_detail", args=[self.club.id])
+        self.client.force_login(self.joiner)
+        self.assertNotContains(self.client.get(url), "Ambassador tools")
+        self.client.force_login(self.ambassador)
+        self.assertContains(self.client.get(url), "Ambassador tools")

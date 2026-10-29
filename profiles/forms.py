@@ -5,9 +5,11 @@ from .models import Profile
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['class_year', 'major', 'second_major']
-        labels = {'class_year': 'Class year', 'major': 'Major', 'second_major': 'Second major (optional)'}
-        widgets = {'class_year': forms.NumberInput(attrs={'min': 1900, 'max': 2100})}
+        fields = ['class_year', 'major', 'second_major', 'bio']
+        labels = {'class_year': 'Class year', 'major': 'Major', 'second_major': 'Second major (optional)',
+                  'bio': 'About me (optional, up to 500 characters)'}
+        widgets = {'class_year': forms.NumberInput(attrs={'min': 1900, 'max': 2100}),
+                   'bio': forms.Textarea(attrs={'rows': 4})}
 
     def clean(self):
         data = super().clean()
