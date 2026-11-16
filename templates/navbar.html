@@ -23,7 +23,7 @@
                 <a href="{% provider_login_url 'google' %}"{% if '/accounts/' in request.path %} class="active" aria-current="page"{% endif %}>Login</a>
             {% endif %}
 
-            <a href="{% url 'events' %}?type=rideshare" class="btn btn-primary btn-nav">Ride Now {% include "arrow.html" %}</a>
+            <a href="{% url 'events' %}?type=rideshare" class="btn btn--primary btn--large btn-nav">Ride Now {% include "arrow.html" %}</a>
         </div>
 
     </div>

@@ -1,22 +1,9 @@
 /* ==========================================================
    Connectrs: Events styles
-   Matches the home page: full-width bands, --page-pad gutter,
+   Matches the home page: full-width bands, --page-gutter,
    1440px max width, 48px display headings, 24px card radius.
-
-   Load order in base.html:
-   variables.css -> (your base/home css) -> events.css
+   Buttons, cards, inputs and the page header come from base.css.
    ========================================================== */
-
-:root {
-    --events-primary-hover: color-mix(in srgb, var(--color-brand-secondary) 82%, black);
-    --events-accent-hover: color-mix(in srgb, var(--color-brand-accent) 85%, black);
-
-    /* Same gutter as home: --page-pad, centered at 1440px */
-    --events-gutter: max(
-        var(--page-pad, 24px),
-        calc((100% - 1440px) / 2 + var(--page-pad, 24px))
-    );
-}
 
 /* ---------- Page shell: full-bleed bands ---------- */
 
@@ -25,69 +12,10 @@
     color: var(--color-text-primary);
 }
 
-.events-page h1,
 .events-page h2 {
     font-family: var(--font-display);
     font-weight: 500;
     color: var(--color-brand-secondary);
-}
-
-/* ---------- Header band (like .hero) ---------- */
-
-.events-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-    padding: 56px var(--events-gutter) 48px;
-    background: var(--color-background);
-}
-
-.events-header h1 {
-    margin: 0 0 16px;
-    font-size: var(--font-size-page-title);
-    line-height: 1.02;
-    letter-spacing: -0.01em;
-}
-
-.events-header p {
-    max-width: 460px;
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.55;
-    color: var(--color-text-primary);
-}
-
-/* ---------- Buttons ---------- */
-/* If your .btn class from the home page fits, add class="btn" to these
-   links in the template and delete this block. */
-
-.create-event-button,
-.view-event-button,
-.filter-button {
-    font-family: var(--font-body);
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease,
-                border-color 0.15s ease, transform 0.15s ease;
-}
-
-.create-event-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 18px 24px;
-    background: var(--color-brand-secondary);
-    color: var(--color-card);
-    border: 1px solid var(--color-brand-secondary);
-    border-radius: 12px;
-    font-size: var(--font-size-control);
-}
-
-.create-event-button:hover {
-    background: var(--events-primary-hover);
-    transform: translateY(-1px);
 }
 
 /* ---------- Filters + list band (like .how) ---------- */
@@ -96,12 +24,17 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 40px var(--events-gutter) 0;
+    padding: 40px var(--page-gutter) 0;
     background: var(--color-card);
 }
 
+/* Filter chips are pills: they filter, they aren't actions */
 .filter-button {
     padding: 10px 20px;
+    font-family: var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     background: transparent;
     color: var(--color-brand-secondary);
     border: 1px solid var(--color-brand-accent);
@@ -123,7 +56,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 16px;
-    padding: 32px var(--events-gutter) 90px;
+    padding: 32px var(--page-gutter) 90px;
     background: var(--color-card);
 }
 
@@ -133,15 +66,6 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 24px;
-    background: var(--color-background);
-    border-radius: 24px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.event-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px color-mix(in srgb, var(--color-brand-secondary) 14%, transparent);
 }
 
 .event-card h2 {
@@ -175,7 +99,7 @@
 .event-date {
     font-family: var(--font-display);
     font-size: var(--font-size-body);
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 .event-description {
@@ -213,7 +137,7 @@
     font-size: 11px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 .event-route strong {
@@ -228,7 +152,7 @@
     flex-shrink: 0;
     padding: 0;
     font-size: 20px;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 /* ---------- Details row ---------- */
@@ -266,19 +190,6 @@
     color: var(--color-text-secondary);
 }
 
-.view-event-button {
-    padding: 10px 18px;
-    background: var(--color-brand-secondary);
-    color: var(--color-card);
-    border-radius: 10px;
-    font-size: var(--font-size-control);
-    white-space: nowrap;
-}
-
-.view-event-button:hover {
-    background: var(--events-primary-hover);
-}
-
 /* ---------- Empty state (navy band like .routes) ---------- */
 
 .no-events {
@@ -302,16 +213,6 @@
     color: var(--color-background);
 }
 
-.no-events .create-event-button {
-    background: var(--color-brand-accent);
-    border-color: var(--color-brand-accent);
-    color: var(--color-text-primary);
-}
-
-.no-events .create-event-button:hover {
-    background: var(--events-accent-hover);
-}
-
 /* ==========================================================
    Create event + event detail pages
    Wrap the existing content in:
@@ -324,9 +225,6 @@
     max-width: 640px;
     margin: 56px auto 90px;
     padding: 32px;
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: 24px;
     font-family: var(--font-body);
     color: var(--color-text-primary);
 }
@@ -345,37 +243,17 @@
     font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
-.page-narrow input[type="text"],
-.page-narrow input[type="number"],
-.page-narrow input[type="date"],
-.page-narrow input[type="time"],
-.page-narrow select,
-.page-narrow textarea {
+/* Inputs come from base.css; on forms they fill the width */
+.page-narrow :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
     width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    font-family: var(--font-body);
-    font-size: 16px;
-    color: var(--color-text-primary);
 }
 
 .page-narrow textarea {
     min-height: 110px;
     resize: vertical;
-}
-
-.page-narrow input:focus-visible,
-.page-narrow select:focus-visible,
-.page-narrow textarea:focus-visible {
-    outline: 3px solid var(--color-brand-primary);
-    outline-offset: 2px;
-    border-color: var(--color-brand-secondary);
 }
 
 .page-narrow .helptext {
@@ -390,24 +268,6 @@
     list-style: none;
     font-size: 13px;
     color: var(--color-error);
-}
-
-.page-narrow button[type="submit"] {
-    width: 100%;
-    padding: 18px 24px;
-    background: var(--color-brand-secondary);
-    color: var(--color-card);
-    border: none;
-    border-radius: 12px;
-    font-family: var(--font-body);
-    font-size: 15px;
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.page-narrow button[type="submit"]:hover {
-    background: var(--events-primary-hover);
-    transform: translateY(-1px);
 }
 
 /* ---------- Detail page ---------- */
@@ -445,18 +305,12 @@
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 /* ---------- Responsive ---------- */
 
 @media (max-width: 800px) {
-    .events-header {
-        padding-top: 32px;
-        padding-bottom: 32px;
-        align-items: flex-start;
-    }
-
     .events-list {
         grid-template-columns: 1fr;
         padding-bottom: 56px;
@@ -495,7 +349,7 @@
     font-size: 11px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 .event-location strong {
@@ -508,30 +362,6 @@
 
 .rsvp-action {
     padding-top: 24px;
-}
-
-.rsvp-button {
-    width: 100%;
-    padding: 18px 24px;
-    background: var(--color-brand-accent);
-    color: var(--color-text-primary);
-    border: 1px solid var(--color-brand-accent);
-    border-radius: 12px;
-    font-family: var(--font-body);
-    font-size: var(--font-size-control);
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.rsvp-button:hover {
-    background: var(--events-accent-hover);
-    transform: translateY(-1px);
-}
-
-.rsvp-button.joined {
-    background: var(--color-card);
-    color: var(--color-brand-secondary);
-    border-color: var(--color-brand-secondary);
 }
 
 .rsvp-login a,
@@ -578,17 +408,11 @@
     font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 .rsvp-form input[type="number"] {
     width: 96px;
-    padding: 12px 14px;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    font-family: var(--font-body);
-    font-size: 16px;
 }
 
 .rsvp-form .helptext {
@@ -599,17 +423,6 @@
 
 .rsvp-form .rsvp-button {
     flex: 1 1 auto;
-}
-
-.rsvp-leave {
-    padding: 18px 24px;
-    background: transparent;
-    color: var(--color-error);
-    border: 1px solid var(--color-error);
-    border-radius: 12px;
-    font-family: var(--font-body);
-    font-size: var(--font-size-control);
-    cursor: pointer;
 }
 
 .rsvp-status {
@@ -623,7 +436,7 @@
    ========================================================== */
 
 .events-search {
-    padding: 32px var(--events-gutter) 0;
+    padding: 32px var(--page-gutter) 0;
     background: var(--color-card);
 }
 
@@ -637,28 +450,6 @@
 .search-form input[type="search"] {
     flex: 1 1 280px;
     min-width: 0;
-    padding: 12px 14px;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    font-family: var(--font-body);
-    font-size: var(--font-size-control);
-    color: var(--color-text-primary);
-}
-
-.search-button {
-    padding: 12px 20px;
-    background: var(--color-brand-secondary);
-    color: var(--color-card);
-    border: none;
-    border-radius: 12px;
-    font-family: var(--font-body);
-    font-size: var(--font-size-control);
-    cursor: pointer;
-}
-
-.search-button:hover {
-    background: var(--events-primary-hover);
 }
 
 .clear-link {
@@ -676,7 +467,7 @@
     font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-brand-accent);
+    color: var(--color-brand-accent-text);
 }
 
 .event-tags {
@@ -702,8 +493,7 @@
     color: var(--color-card);
 }
 
-.event-full,
-.event-claimed {
+.event-full {
     display: inline-block;
     padding: 2px 10px;
     background: var(--color-brand-accent);
@@ -759,18 +549,6 @@
     color: var(--color-text-primary);
 }
 
-.page-narrow input[type="email"] {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    font-family: var(--font-body);
-    font-size: 16px;
-    color: var(--color-text-primary);
-}
-
 .club-request-link {
     margin: 0 0 24px;
     font-family: var(--font-body);
@@ -792,8 +570,19 @@
     margin: 0 0 12px;
 }
 
+/* Same look as the mint event-type badge */
 .event-claimed {
-    background: var(--color-card);
-    color: var(--color-brand-primary);
-    border: 1px solid var(--color-brand-primary);
+    display: inline-block;
+    padding: 2px 10px;
+    background: var(--color-brand-primary);
+    color: var(--color-text-primary);
+    border-radius: 999px;
+    font-size: 13px;
 }
+
+/* ---------- Ambassador tools on the club page ---------- */
+.club-tools { margin-top: 24px; }
+.club-tools h2 { margin: 0 0 12px; font-family: var(--font-display); font-size: 22px; font-weight: 500; color: var(--color-brand-secondary); }
+.club-tools h3 { margin: 20px 0 8px; font-family: var(--font-display); font-size: 15px; color: var(--color-text-primary); }
+.club-tools p { padding: 8px 0; border-top: 0; line-height: 1.6; }
+.club-tools .inline-form { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: middle; }

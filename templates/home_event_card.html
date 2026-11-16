@@ -1,0 +1,13 @@
+<li>
+  <a class="home-event card card--hover" href="{% url 'event_detail' e.id %}">
+    <span class="home-event-type">{{ e.get_event_type_display }}</span>
+    {% if badge %}<span class="home-event-badge">{{ badge }}</span>{% endif %}
+    <h3>{{ e.title }}</h3>
+    <p class="home-event-when">{{ e.date|date:"D, M j" }} · {{ e.time|time:"g:i A" }}</p>
+    <p class="home-event-where">
+      {% if e.destination %}{{ e.origin }} ⟶ {{ e.destination }}{% else %}{{ e.location }}{% endif %}
+    </p>
+    {% if e.club %}<p class="home-event-club">{{ e.club.name }}</p>{% endif %}
+    {% if e.going is not None %}<p class="home-event-going">{{ e.going }} going</p>{% endif %}
+  </a>
+</li>

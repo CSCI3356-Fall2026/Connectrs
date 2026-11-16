@@ -80,7 +80,7 @@
 }
 
 .navbar-links a:hover {
-  color: var(--color-brand-accent);
+  color: var(--color-brand-accent-text);
 }
 
 .navbar-links a.active {
@@ -102,9 +102,8 @@
 /* Ride Now button keeps button colors, not link colors */
 .navbar-links a.btn-nav {
   color: #fff;
-  font-size: 18px;
-  padding: 14px 24px;
   margin-left: -8px;
+  transition: background-color 0.15s ease, transform 0.15s ease; /* keep the .btn hover */
 }
 .navbar-links a.btn-nav:hover { color: #fff; }
 

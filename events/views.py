@@ -127,7 +127,7 @@ def events(request):
     )
 
 
-@login_required(login_url="account_login")
+@login_required
 def create_event(request):
 
     if request.method == "POST":
@@ -183,7 +183,7 @@ def event_detail(request, event_id):
     )
 
 
-@login_required(login_url="account_login")
+@login_required
 def event_photo(request, event_id):
     # Photos are private: only signed-in students can see them
     event = get_object_or_404(Event, id=event_id)
@@ -207,7 +207,7 @@ def _promote_from_waitlist(event):
         next_up.save(update_fields=["status"])
 
 
-@login_required(login_url="account_login")
+@login_required
 @require_POST
 def event_rsvp(request, event_id):
     form = RsvpForm(request.POST)

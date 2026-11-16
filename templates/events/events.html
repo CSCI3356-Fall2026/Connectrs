@@ -2,10 +2,10 @@
 
 {% block content %}
 
-    <main class="events-page">
+    <div class="events-page">
 
         <!-- Header -->
-        <section class="events-header">
+        <header class="page-header">
 
             <div>
                 <h1>Events</h1>
@@ -16,11 +16,11 @@
                 </p>
             </div>
 
-            <a href="{% url 'create_event' %}" class="create-event-button">
+            <a href="{% url 'create_event' %}" class="btn btn--primary">
                 + Create Event
             </a>
 
-        </section>
+        </header>
 
 
         <!-- Search -->
@@ -36,7 +36,7 @@
                        placeholder="Search title, place, or tag"
                        aria-label="Search events">
 
-                <button type="submit" class="search-button">Search</button>
+                <button type="submit" class="btn btn--primary">Search</button>
 
                 {% if has_filters %}
                     <a href="{{ clear_url }}" class="clear-link">Clear filters</a>
@@ -91,7 +91,7 @@
 
             {% for event in events %}
 
-                <article class="event-card">
+                <article class="event-card card card--alt card--hover">
 
                     <div class="event-card-header">
 
@@ -236,7 +236,7 @@
 
                         <a
                             href="{% url 'event_detail' event.id %}"
-                            class="view-event-button"
+                            class="btn btn--primary btn--small"
                         >
                             View Event →
                         </a>
@@ -261,9 +261,9 @@
                     </p>
 
                     {% if has_filters %}
-                        <a href="{{ clear_url }}" class="create-event-button">Clear filters</a>
+                        <a href="{{ clear_url }}" class="btn btn--accent">Clear filters</a>
                     {% else %}
-                        <a href="{% url 'create_event' %}" class="create-event-button">Create an Event</a>
+                        <a href="{% url 'create_event' %}" class="btn btn--accent">Create an Event</a>
                     {% endif %}
 
                 </div>
@@ -272,7 +272,7 @@
 
         </section>
 
-    </main>
+    </div>
 
 
 {% endblock %}

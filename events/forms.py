@@ -186,10 +186,7 @@ class EventForm(forms.ModelForm):
             "location": "Where it's happening, like Corcoran Commons or Mods.",
             "origin": "Ride requests and rideshares: where the ride starts. Social events: pickup point, only if you are providing the ride.",
             "destination": "Where the ride is going.",
-        }
-
-        help_texts = {
-            **{"photo": "Optional. JPG, PNG, GIF, or WebP, 5 MB max."},
+            "photo": "Optional. JPG, PNG, GIF, or WebP, 5 MB max.",
         }
 
         widgets = {

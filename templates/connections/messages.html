@@ -3,7 +3,7 @@
 {% block content %}
 <div class="conn-page">
 
-    <header class="conn-header">
+    <header class="page-header">
         <div>
             <h1>Messages</h1>
             <p>Plan a ride, or just say hello.</p>
@@ -14,7 +14,7 @@
 
         {% include "connections/_tabs.html" with messages_active=True %}
 
-        <div class="dm{% if active %} dm--open{% endif %}">
+        <div class="dm card card--surface{% if active %} dm--open{% endif %}">
 
             <aside class="dm-list" aria-label="Conversations">
                 {% for c in conversations %}
@@ -66,7 +66,7 @@
                         {% csrf_token %}
                         <label for="dm-body" class="conn-sr-only">Message {{ active.name }}</label>
                         <textarea id="dm-body" name="body" rows="1" maxlength="2000" placeholder="Message {{ active.first }}" required></textarea>
-                        <button type="submit" class="conn-btn conn-btn--solid">Send</button>
+                        <button type="submit" class="btn btn--primary">Send</button>
                     </form>
                 {% else %}
                     <div class="dm-placeholder">
