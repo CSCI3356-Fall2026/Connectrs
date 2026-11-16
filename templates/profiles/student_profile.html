@@ -23,11 +23,33 @@
                 <p class="hero-tagline muted">This student hasn't set up their profile yet.</p>
                 {% endif %}
             </div>
-            {% if student.id == user.id %}
             <div class="hero-actions">
+                {% if student.id == user.id %}
                 <a href="{% url 'profile' %}">{% if student_profile %}Edit your profile{% else %}Set up your profile{% endif %}</a>
+                {% elif connection.status == "accepted" %}
+                <a class="btn btn-primary" href="{% url 'thread' student.id %}">Message</a>
+                {% elif connection.status == "pending" %}
+                    {% if connection.to_user_id == user.id %}
+                    <form method="post" action="{% url 'connection_respond' connection.id 'accept' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn-primary">Accept</button>
+                        <button type="submit" class="btn-ghost"
+                                formaction="{% url 'connection_respond' connection.id 'decline' %}">Decline</button>
+                    </form>
+                    {% else %}
+                    <span>Request sent</span>
+                    {% endif %}
+                {% elif connection.status == "declined" and connection.from_user_id == user.id %}
+                <span>Request declined</span>
+                {% else %}
+                <form method="post" action="{% url 'connection_send' student.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn-primary">Connect</button>
+                </form>
+                {% endif %}
             </div>
-            {% endif %}
         </div>
     </section>
 
