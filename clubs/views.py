@@ -13,7 +13,7 @@ from .forms import ClubRequestForm
 from .models import Club, ClubMembership, ClubRequest
 
 
-@login_required(login_url="account_login")
+@login_required
 def request_club(request):
     # Only verified BC students can request a club
     if not request.user.email.lower().endswith("@bc.edu"):
@@ -37,7 +37,7 @@ def request_club(request):
     return render(request, "clubs/request.html", {"form": form})
 
 
-@login_required(login_url="account_login")
+@login_required
 def request_sent(request):
     return render(request, "clubs/sent.html")
 
@@ -54,7 +54,7 @@ def club_document(request, request_id):
     )
 
 
-@login_required(login_url="account_login")
+@login_required
 def club_list(request):
     clubs = (
         Club.objects.filter(status=Club.ACTIVE)
@@ -66,7 +66,7 @@ def club_list(request):
     return render(request, "clubs/list.html", {"rows": rows})
 
 
-@login_required(login_url="account_login")
+@login_required
 def club_detail(request, club_id):
     club = get_object_or_404(Club.objects.prefetch_related("managers"), id=club_id)
     is_manager = club.managers.filter(pk=request.user.pk).exists()
@@ -85,7 +85,7 @@ def club_detail(request, club_id):
     return render(request, "clubs/detail.html", context)
 
 
-@login_required(login_url="account_login")
+@login_required
 @require_POST
 def club_join(request, club_id):
     club = get_object_or_404(Club, id=club_id, status=Club.ACTIVE)
@@ -94,7 +94,7 @@ def club_join(request, club_id):
     return redirect("club_detail", club_id=club.id)
 
 
-@login_required(login_url="account_login")
+@login_required
 @require_POST
 def club_leave(request, club_id):
     club = get_object_or_404(Club, id=club_id)
@@ -102,7 +102,7 @@ def club_leave(request, club_id):
     return redirect("club_detail", club_id=club.id)
 
 
-@login_required(login_url="account_login")
+@login_required
 @require_POST
 def club_manage(request, club_id):
     club = get_object_or_404(Club, id=club_id, status=Club.ACTIVE)

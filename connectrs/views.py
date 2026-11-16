@@ -4,14 +4,87 @@ from profiles.models import Profile
 from profiles.forms import ProfileForm
 from django.http import FileResponse, Http404
 from django.db import transaction
+from datetime import timedelta
+
+from django.db.models import Count, Min, Q
+from django.db.models.functions import Lower
+from django.utils import timezone
+
+from connections.models import ConnectionRequest, Message
+from events.models import Event, Rsvp
 
 # can be replaced with database later
-POPULAR_ROUTES = [
-    {"origin": "Chestnut Hill", "destination": "Logan Airport",   "price": 15, "note": "Save for spring break!"},
-    {"origin": "Chestnut Hill", "destination": "South Station",   "price": 8,  "note": "22 rides / week"},
-    {"origin": "Chestnut Hill", "destination": "Trader Joe's",    "price": 5,  "note": "16 rides / week"},
-    {"origin": "Chestnut Hill", "destination": "Star Market",     "price": 3,  "note": "9 rides / week"},
-]
+RIDE_TYPES = [Event.REQUEST, Event.RIDESHARE]
+
+
+def popular_routes(today, limit=4):
+    """The destinations with the most rides posted in the last 30 days or coming up."""
+    return (
+        Event.objects.filter(event_type__in=RIDE_TYPES, date__gte=today - timedelta(days=30))
+        .exclude(destination="")
+        .annotate(dest=Lower("destination"))
+        .values("dest")
+        .annotate(rides=Count("id"), price=Min("price_per_person"), name=Min("destination"))
+        .order_by("-rides", "dest")[:limit]
+    )
+
+
+def dashboard(me, today):
+    """The signed-in student's own corner of the home page."""
+    my_events = list(
+        Event.objects.filter(Q(creator=me) | Q(rsvps__user=me), date__gte=today)
+        .distinct()
+        .order_by("date", "time")[:3]
+    )
+    statuses = dict(
+        Rsvp.objects.filter(user=me, event__in=my_events).values_list("event_id", "status")
+    )
+    for event in my_events:
+        if event.creator_id == me.id:
+            event.my_role = "Hosting"
+        elif statuses.get(event.id) == Rsvp.WAITLIST:
+            event.my_role = "Waitlist"
+        else:
+            event.my_role = "Going"
+
+    return {
+        "my_events": my_events,
+        "pending_requests": ConnectionRequest.objects.filter(
+            to_user=me, status=ConnectionRequest.Status.PENDING
+        ).count(),
+        "unread_messages": Message.objects.filter(recipient=me, read_at__isnull=True).count(),
+    }
+
+
+def home(request):
+    if request.user.is_authenticated and not Profile.objects.filter(user=request.user).exists():
+        return redirect('profile')
+
+    today = timezone.localdate()
+    upcoming = Event.objects.filter(date__gte=today)
+
+    context = {
+        "steps": STEPS,
+        "faqs": FAQS,
+        "show_landing": not request.user.is_authenticated,
+        "stats": {
+            "rides_this_week": upcoming.filter(
+                event_type__in=RIDE_TYPES, date__lte=today + timedelta(days=6)
+            ).count(),
+            "upcoming_events": upcoming.count(),
+            "students": Profile.objects.filter(user__is_active=True).count(),
+        },
+        "routes": popular_routes(today),
+        "soon": (
+            upcoming.select_related("club")
+            .annotate(going=Count("rsvps", filter=Q(rsvps__status=Rsvp.GOING)))
+            .order_by("date", "time")[:4]
+        ),
+    }
+    if request.user.is_authenticated:
+        context.update(dashboard(request.user, today))
+
+    return render(request, "home.html", context)
 
 #homepage steps
 STEPS = [
@@ -33,18 +106,6 @@ FAQS = [
     {"q": "Can I choose who rides with me?",
      "a": "Yes. You can review the students who are going your way before you confirm."},
 ]
-
-
-def home(request):
-    if request.user.is_authenticated and not Profile.objects.filter(user=request.user).exists():
-        return redirect('profile')
-    return render(request, "home.html", {
-        "routes": POPULAR_ROUTES,
-        "steps": STEPS,
-        "faqs": FAQS,
-        "show_landing": not request.user.is_authenticated,
-    })
-
 
 @login_required(login_url='account_login')
 def profile(request):

@@ -19,8 +19,8 @@
         is safe and trustworthy.
       </p>
       <div class="hero-actions">
-        <a href="{% url 'events' %}?type=rideshare" class="btn btn-primary">Find a ride {% include "arrow.html" %}</a>
-        <a href="{% url 'create_event' %}?type=rideshare" class="btn btn-secondary">Post a ride {% include "arrow.html" %}</a>
+        <a href="{% url 'events' %}?type=rideshare" class="btn btn--primary btn--large">Find a ride {% include "arrow.html" %}</a>
+        <a href="{% url 'create_event' %}?type=rideshare" class="btn btn--secondary btn--large">Post a ride {% include "arrow.html" %}</a>
       </div>
     </div>
 
@@ -36,6 +36,53 @@
     <span>XX trips a day</span>
     <span>XX% cheaper than riding alone</span>
     <span>Verified BC students only</span>
+  </div>
+</section>
+
+<!-- Personal dashboard + upcoming events -->
+<section class="coming-up">
+  <div class="section-inner">
+
+    {% if user.is_authenticated %}
+      <div class="home-dash">
+        <h2>Welcome back, {{ user.first_name|default:user.username }}</h2>
+
+        <div class="home-dash-links">
+          <a href="{% url 'connections' %}?tab=received" class="home-pill">
+            {{ pending_requests }} connection request{{ pending_requests|pluralize }}
+          </a>
+          <a href="{% url 'inbox' %}" class="home-pill">
+            {{ unread_messages }} unread message{{ unread_messages|pluralize }}
+          </a>
+        </div>
+
+        <h3>Your upcoming plans</h3>
+        <ul class="home-events">
+          {% for e in my_events %}
+            {% include "home_event_card.html" with e=e badge=e.my_role %}
+          {% empty %}
+            <li class="home-empty">
+              Nothing planned yet. <a href="{% url 'events' %}">Find something to join</a>.
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="coming-up-head">
+      <h2>Happening soon</h2>
+      <a href="{% url 'events' %}" class="btn btn--accent">See all events {% include "arrow.html" %}</a>
+    </div>
+    <ul class="home-events">
+      {% for e in soon %}
+        {% include "home_event_card.html" with e=e %}
+      {% empty %}
+        <li class="home-empty">
+          No upcoming events yet. <a href="{% url 'create_event' %}">Post the first one</a>.
+        </li>
+      {% endfor %}
+    </ul>
+
   </div>
 </section>
 
@@ -65,25 +112,29 @@
     <div class="routes-intro">
       <h2>Popular Routes</h2>
       <p>The routes BC students request the most.</p>
-      <a href="{% url 'events' %}?type=rideshare" class="btn btn-accent">Browse all rides {% include "arrow.html" %}</a>
+      <a href="{% url 'events' %}?type=rideshare" class="btn btn--accent">Browse all rides {% include "arrow.html" %}</a>
     </div>
 
-    <ul class="route-list">
+      <ul class="route-list">
       {% for route in routes %}
         <li class="route">
-          <div class="route-head">
-            <h3>{{ route.origin }} <span class="route-arrow">⟶</span> {{ route.destination }}</h3>
-            <div class="route-meta">
-              <strong>from ${{ route.price }}</strong>
-              <span>{{ route.note }}</span>
+          <a class="route-link" href="{% url 'events' %}?q={{ route.name|urlencode }}">
+            <div class="route-head">
+              <h3>BC <span class="route-arrow">⟶</span> {{ route.name }}</h3>
+              <div class="route-meta">
+                {% if route.price is not None %}<strong>from ${{ route.price|floatformat:2 }}</strong>{% endif %}
+                <span>{{ route.rides }} ride{{ route.rides|pluralize }} posted</span>
+              </div>
             </div>
-          </div>
-          <div class="route-line" aria-hidden="true">
-            <span class="route-dot"></span>
-            <span class="route-track"></span>
-            {% include "arrow.html" %}
-          </div>
+            <div class="route-line" aria-hidden="true">
+              <span class="route-dot"></span>
+              <span class="route-track"></span>
+              {% include "arrow.html" %}
+            </div>
+          </a>
         </li>
+      {% empty %}
+        <li class="home-empty">No rides posted yet. <a href="{% url 'create_event' %}?type=rideshare">Post one</a> and it'll show up here.</li>
       {% endfor %}
     </ul>
   </div>

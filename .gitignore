@@ -219,3 +219,6 @@ __marimo__/
 
 # Club proof-of-role uploads (private)
 private_media/
+
+# macOS folder metadata
+.DS_Store

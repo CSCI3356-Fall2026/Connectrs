@@ -3,7 +3,7 @@
 {% block content %}
 <div class="conn-page">
 
-    <header class="conn-header">
+    <header class="page-header">
         <div>
             <h1>Your connections</h1>
             <p>Familiar faces. New friends. Your Boston College community.</p>
@@ -21,7 +21,7 @@
         {% include "connections/_tabs.html" %}
 
         {% if q and not received and not sent and not accepted and not suggestions %}
-            <p class="conn-empty conn-empty--search">
+            <p class="conn-empty conn-empty--search card card--surface">
                 No one matches “{{ q }}”. Try a first name, last name, or a class year like 2027.
                 <a href="{% url 'connections' %}">Clear search</a>
             </p>
@@ -34,7 +34,7 @@
                 <p>Accept a request to connect and start a conversation.</p>
             </div>
             {% if received %}
-                <ul class="conn-card">
+                <ul class="conn-card card card--surface">
                     {% for row in received %}
                     <li class="conn-row">
                         {% include "connections/_person.html" with p=row.person %}
@@ -43,19 +43,19 @@
                             <form method="post" action="{% url 'connection_respond' row.id 'decline' %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit" class="conn-btn conn-btn--outline">Decline</button>
+                                <button type="submit" class="btn btn--outline btn--small">Decline</button>
                             </form>
                             <form method="post" action="{% url 'connection_respond' row.id 'accept' %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit" class="conn-btn conn-btn--solid">Accept</button>
+                                <button type="submit" class="btn btn--primary btn--small">Accept</button>
                             </form>
                         </div>
                     </li>
                     {% endfor %}
                 </ul>
             {% elif not q %}
-                <p class="conn-empty">No requests waiting. When a classmate asks to connect, they’ll show up here.</p>
+                <p class="conn-empty card card--surface">No requests waiting. When a classmate asks to connect, they’ll show up here.</p>
             {% endif %}
         </section>
         {% endif %}
@@ -67,7 +67,7 @@
                 <p>A few new connections in the making.</p>
             </div>
             {% if sent %}
-                <ul class="conn-card">
+                <ul class="conn-card card card--surface">
                     {% for row in sent %}
                     <li class="conn-row">
                         {% include "connections/_person.html" with p=row.person %}
@@ -76,14 +76,14 @@
                             <form method="post" action="{% url 'connection_respond' row.id 'cancel' %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit" class="conn-btn conn-btn--outline">Cancel request</button>
+                                <button type="submit" class="btn btn--outline btn--small">Cancel request</button>
                             </form>
                         </div>
                     </li>
                     {% endfor %}
                 </ul>
             {% elif not q %}
-                <p class="conn-empty">You haven’t sent any requests. Find classmates below and connect.</p>
+                <p class="conn-empty card card--surface">You haven’t sent any requests. Find classmates below and connect.</p>
             {% endif %}
         </section>
         {% endif %}
@@ -95,13 +95,13 @@
                 <p>Keep in touch, plan a ride, or just say hello.</p>
             </div>
             {% if accepted %}
-                <ul class="conn-card">
+                <ul class="conn-card card card--surface">
                     {% for row in accepted %}
                     <li class="conn-row">
                         {% include "connections/_person.html" with p=row.person %}
                         <div class="conn-actions">
                             <span class="conn-when">{{ row.when }}</span>
-                            <a href="{% url 'thread' row.person.id %}" class="conn-btn conn-btn--outline">
+                            <a href="{% url 'thread' row.person.id %}" class="btn btn--outline btn--small">
                                 Message
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>
                             </a>
@@ -110,7 +110,7 @@
                     {% endfor %}
                 </ul>
             {% elif not q %}
-                <p class="conn-empty">No connections yet. Accept a request to start a conversation.</p>
+                <p class="conn-empty card card--surface">No connections yet. Accept a request to start a conversation.</p>
             {% endif %}
         </section>
         {% endif %}
@@ -121,7 +121,7 @@
                 <h2 id="suggest-heading">People you may know</h2>
                 <p>Send a request to connect.</p>
             </div>
-            <ul class="conn-card">
+            <ul class="conn-card card card--surface">
                 {% for p in suggestions %}
                 <li class="conn-row">
                     {% include "connections/_person.html" with p=p %}
@@ -129,7 +129,7 @@
                         <form method="post" action="{% url 'connection_send' p.id %}">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                            <button type="submit" class="conn-btn conn-btn--solid">Connect</button>
+                            <button type="submit" class="btn btn--primary btn--small">Connect</button>
                         </form>
                     </div>
                 </li>

@@ -15,7 +15,6 @@ from .models import ConnectionRequest, Message
 User = get_user_model()
 Status = ConnectionRequest.Status
 
-LOGIN_URL = "account_login"
 TABS = [("all", "All"), ("received", "Received"), ("sent", "Sent"), ("accepted", "Accepted")]
 AVATAR_COLORS = ["brown", "clay", "mint", "sand"]
 
@@ -122,7 +121,7 @@ def build_tabs(me, active, q=""):
 
 # ---------- Connections page ----------
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 def connections(request):
     me = request.user
     tab = request.GET.get("tab", "all")
@@ -185,7 +184,7 @@ def sent_label(dt):
     return f"Sent {label}"
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_POST
 def send_request(request, user_id):
     me = request.user
@@ -212,7 +211,7 @@ def send_request(request, user_id):
     return redirect(safe_next(request, reverse("connections")))
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_POST
 def respond(request, pk, action):
     me = request.user
@@ -236,7 +235,7 @@ def respond(request, pk, action):
 
 # ---------- Messages page ----------
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 def inbox(request, user_id=None):
     me = request.user
 

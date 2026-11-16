@@ -3,7 +3,7 @@
 
 {% block content %}
 
-<section class="event-detail">
+<section class="event-detail card">
 
     <h1>{{ event.title }}</h1>
 
@@ -140,7 +140,7 @@
                     <span class="helptext">Leave at 0 if you're not driving.</span>
                 {% endif %}
 
-                <button type="submit" name="action" value="join" class="rsvp-button {% if my_rsvp %}joined{% endif %}">
+                <button type="submit" name="action" value="join" class="btn {% if my_rsvp %}btn--outline{% else %}btn--accent{% endif %} rsvp-button">
                     {% if my_rsvp %}
                         Update RSVP
                     {% elif is_full %}
@@ -151,7 +151,7 @@
                 </button>
 
                 {% if my_rsvp %}
-                    <button type="submit" name="action" value="leave" class="rsvp-leave">
+                    <button type="submit" name="action" value="leave" class="btn btn--danger">
                         Cancel my RSVP
                     </button>
                 {% endif %}

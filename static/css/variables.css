@@ -117,12 +117,21 @@
   /* Core Brand Colors */
   --color-brand-primary: #88D9CA;   /* mint */
   --color-brand-secondary: #5D3331; /* deep brown */
-  --color-brand-accent: #BE7D6F;    /* terracotta */
+  --color-brand-accent: #BE7D6F;    /* terracotta: fills, borders, decoration */
+  --color-brand-accent-text: #8F5146;  /* terracotta for text on light backgrounds */
+  --color-brand-accent-light: #E3AFA2; /* terracotta for text on dark backgrounds */
+  --color-brand-primary-soft: #DDF3EE; /* pale mint for subtle highlights */
+
+  /* Hover shades */
+  --color-brand-secondary-hover: #46261F;
+  --color-brand-accent-hover: #A96A5D;
 
   /* Border / Background / Card */
   --color-border: #827568;
   --color-background: #E9E0D7;
   --color-card: #F6F1EC;
+  --color-surface: #FFFFFF;         /* white panels, inputs */
+  --color-divider: #E8DED7;         /* thin lines inside white panels */
 
   /* Text */
   --color-text-primary: #1C2E3B;

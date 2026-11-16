@@ -20,7 +20,7 @@
       {% endif %}
     </p>
 
-    <div style="text-align:center;">
+    <div class="auth-provider">
       <span class="auth-provider-chip">
         <svg class="g-icon" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.9 6.1C12.3 13.2 17.7 9.5 24 9.5z"/>
@@ -35,8 +35,8 @@
     <form method="post">
       {% csrf_token %}
       <div class="auth-actions-row">
-        <a href="{% url 'account_login' %}" class="auth-btn auth-btn-google">{% trans "Cancel" %}</a>
-        <button type="submit" class="auth-btn auth-btn-primary">{% trans "Continue" %}</button>
+        <a href="{% url 'account_login' %}" class="btn btn--outline btn--block">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn--primary btn--block">{% trans "Continue" %}</button>
       </div>
     </form>
   </div>

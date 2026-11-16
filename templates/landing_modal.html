@@ -21,10 +21,10 @@
     </p>
 
     <div class="landing-actions">
-      <a class="auth-btn auth-btn-primary" href="{% provider_login_url 'google' process='login' %}">
+      <a class="btn btn--primary btn--block" href="{% provider_login_url 'google' process='login' %}">
         Sign up {% include "arrow.html" %}
       </a>
-      <a class="auth-btn auth-btn-google" href="{% url 'account_login' %}">Log in</a>
+      <a class="btn btn--outline btn--block" href="{% url 'account_login' %}">Log in</a>
     </div>
 
     <p class="landing-note">New here? After you sign in, you'll set up your profile in about a minute.</p>
