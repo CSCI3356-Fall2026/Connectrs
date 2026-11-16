@@ -4,6 +4,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
+from connections.models import ConnectionRequest
 from .models import Profile
 
 
@@ -12,9 +13,11 @@ from .models import Profile
 def student_profile(request, user_id):
     student = get_object_or_404(get_user_model(), pk=user_id, is_active=True)
     profile = Profile.objects.filter(user=student).first()
+    connection = ConnectionRequest.between(request.user, student).first()
     return render(request, "profiles/student_profile.html", {
         "student": student,
         "student_profile": profile,
+        "connection": connection,
     })
 
 
