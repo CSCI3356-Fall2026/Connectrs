@@ -1,7 +1,7 @@
 <div class="conn-person">
     <span class="conn-avatar conn-avatar--{{ p.color }}" aria-hidden="true">{{ p.initials }}</span>
     <div class="conn-person-text">
-        <p class="conn-name">{{ p.name }}</p>
+        <p class="conn-name"><a href="{% url 'student_profile' p.id %}">{{ p.name }}</a></p>
         {% if p.details %}<p class="conn-details">{{ p.details }}</p>{% endif %}
     </div>
 </div>
