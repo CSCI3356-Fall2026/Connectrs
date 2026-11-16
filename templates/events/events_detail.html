@@ -70,7 +70,7 @@
 
     <p>
         <strong>Created by:</strong>
-        {% if event.club %}{{ event.club.name }}{% else %}{{ event.creator.username }}{% endif %}
+        {% if event.club %}{{ event.club.name }}{% else %}<a href="{% url 'student_profile' event.creator_id %}">{{ event.creator.username }}</a>{% endif %}
     </p>
 
     {% if event.capacity %}
@@ -84,7 +84,7 @@
     {% if event.claimed_by %}
         <p>
             <strong>Driver:</strong>
-            <span class="event-claimed">Claimed by {{ event.claimed_by.username }}</span>
+            <span class="event-claimed"><a href="{% url 'student_profile' event.claimed_by.id %}">Claimed by {{ event.claimed_by.username }}</a></span>
         </p>
     {% endif %}
 
@@ -101,7 +101,7 @@
         {{ event.going }}
         {% if going_rsvps %}
             <span class="attendee-names">
-                {% for rsvp in going_rsvps %}{{ rsvp.user.username }}{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% for rsvp in going_rsvps %}<a href="{% url 'student_profile' rsvp.user_id %}">{{ rsvp.user.username }}</a>{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
             </span>
         {% endif %}
     </p>
@@ -110,7 +110,7 @@
         <p>
             <strong>Waitlist:</strong>
             <span class="attendee-names">
-                {% for rsvp in waitlist_rsvps %}{{ rsvp.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% for rsvp in waitlist_rsvps %}<a href="{% url 'student_profile' rsvp.user_id %}">{{ rsvp.user.username }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
             </span>
         </p>
     {% endif %}
