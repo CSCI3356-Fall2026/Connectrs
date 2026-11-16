@@ -50,7 +50,7 @@
                         {% include "connections/_person.html" with p=active %}
                     </header>
 
-                    <div class="dm-messages" id="dm-messages">
+                    <div class="dm-messages" id="dm-messages" data-poll-url="{% url 'thread_poll' active.id %}" data-last="{{ last_id }}">
                         {% for m in thread %}
                             {% if m.day %}<p class="dm-day">{{ m.day }}</p>{% endif %}
                             <div class="dm-msg{% if m.mine %} is-mine{% endif %}">

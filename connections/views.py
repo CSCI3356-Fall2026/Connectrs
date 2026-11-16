@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -17,6 +17,14 @@ Status = ConnectionRequest.Status
 
 TABS = [("all", "All"), ("received", "Received"), ("sent", "Sent"), ("accepted", "Accepted")]
 AVATAR_COLORS = ["brown", "clay", "mint", "sand"]
+
+
+def live_counts(user):
+    """Pending requests and unread messages for one user."""
+    return {
+        "pending_requests": ConnectionRequest.objects.filter(to_user=user, status=Status.PENDING).count(),
+        "unread_messages": Message.objects.filter(recipient=user, read_at__isnull=True).count(),
+    }
 
 
 def person(user):
@@ -185,6 +193,34 @@ def sent_label(dt):
 
 
 @login_required
+def live_status(request):
+    """Small JSON summary the pages poll so counts update without a reload."""
+    return JsonResponse(live_counts(request.user))
+
+
+@login_required
+def thread_poll(request, user_id):
+    """Messages from one connection newer than ?after=<id>, marked read as they are returned."""
+    me = request.user
+    other = get_object_or_404(User, pk=user_id)
+    if not ConnectionRequest.are_connected(me, other):
+        raise Http404
+    try:
+        after = int(request.GET.get("after", 0))
+    except ValueError:
+        after = 0
+
+    new = list(Message.between(me, other).filter(id__gt=after).order_by("id"))
+    Message.objects.filter(
+        sender=other, recipient=me, read_at__isnull=True, id__in=[m.id for m in new]
+    ).update(read_at=timezone.now())
+    return JsonResponse({"messages": [
+        {"id": m.id, "body": m.body, "mine": m.sender_id == me.id, "time": clock(m.created_at)}
+        for m in new
+    ]})
+
+
+@login_required
 @require_POST
 def send_request(request, user_id):
     me = request.user
@@ -284,6 +320,7 @@ def inbox(request, user_id=None):
         for msg in Message.between(me, active_user).order_by("created_at"):
             this_day = timezone.localtime(msg.created_at).date()
             thread.append({
+                "id": msg.id,
                 "body": msg.body,
                 "mine": msg.sender_id == me.id,
                 "time": clock(msg.created_at),
@@ -297,4 +334,5 @@ def inbox(request, user_id=None):
         "conversations": conversations,
         "active": person(active_user) if active_user else None,
         "thread": thread,
+        "last_id": thread[-1]["id"] if thread else 0,
     })

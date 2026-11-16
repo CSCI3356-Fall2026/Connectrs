@@ -60,8 +60,10 @@ def home(request):
     if request.user.is_authenticated and not Profile.objects.filter(user=request.user).exists():
         return redirect('profile')
 
-    today = timezone.localdate()
-    upcoming = Event.objects.filter(date__gte=today)
+    now = timezone.localtime()
+    today = now.date()
+    # Events earlier today have already happened
+    upcoming = Event.objects.filter(Q(date__gt=today) | Q(date=today, time__gte=now.time()))
 
     context = {
         "steps": STEPS,

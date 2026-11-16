@@ -2,6 +2,7 @@
 {% load socialaccount %}
 
 {% block content %}
+<span data-live-events hidden></span>
 
 <section class="event-detail card">
 
@@ -163,6 +164,14 @@
             </p>
         {% endif %}
     </div>
+
+    {% if user.is_authenticated and user.id == event.creator_id %}
+        <form method="POST" action="{% url 'event_delete' event.id %}" class="rsvp-form"
+              onsubmit="return confirm('Delete this event for everyone?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger">Delete event</button>
+        </form>
+    {% endif %}
 
     <p class="back-link">
         <a href="{% url 'events' %}">← Back to events</a>
