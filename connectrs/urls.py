@@ -17,8 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from . import views
+from profiles import views as profile_views
 
 urlpatterns = [
+    path('profiles/<int:user_id>/', profile_views.student_profile, name='student_profile'),
+    path('profiles/<int:user_id>/photo/', profile_views.student_photo, name='student_photo'),
     path('profile/', views.profile, name='profile'),
     path('profile/photo/', views.profile_photo, name='profile_photo'),
     path('admin/', admin.site.urls),

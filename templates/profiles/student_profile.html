@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-page">
+    <a class="profile-back" href="{% url 'events' %}">Back to events</a>
+
+    <section class="hero-card" aria-label="Student profile">
+        <div class="hero-banner"></div>
+        <div class="hero-row">
+            <div class="hero-avatar">
+                {% if student_profile.photo %}
+                <img src="{% url 'student_photo' student.id %}" alt="Profile photo of {{ student.get_full_name|default:student.username }}">
+                {% else %}
+                <span aria-label="Default avatar">{{ student.get_full_name|default:student.username|first|upper }}</span>
+                {% endif %}
+            </div>
+            <div class="hero-identity">
+                <h1 class="hero-name">{{ student.get_full_name|default:student.username }}</h1>
+                {% if student_profile %}
+                <p class="hero-tagline">{{ student_profile.major }}{% if student_profile.second_major %} · {{ student_profile.second_major }}{% endif %}</p>
+                <p class="hero-tagline muted">Class of {{ student_profile.class_year }}</p>
+                {% else %}
+                <p class="hero-tagline muted">This student hasn't set up their profile yet.</p>
+                {% endif %}
+            </div>
+            {% if student.id == user.id %}
+            <div class="hero-actions">
+                <a href="{% url 'profile' %}">{% if student_profile %}Edit your profile{% else %}Set up your profile{% endif %}</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if student_profile %}
+    <section class="info-card">
+        <h2>About</h2>
+        {% if student_profile.bio %}
+        <p>{{ student_profile.bio|linebreaksbr }}</p>
+        {% else %}
+        <p class="muted">No bio added yet.</p>
+        {% endif %}
+    </section>
+    <section class="info-card">
+        <h2>Interests</h2>
+        <div class="interests">
+            {% for tag in student_profile.interest_tags %}
+            <span class="tag tag-c{{ tag.color_index }}">{{ tag.label }}</span>
+            {% empty %}
+            <p class="muted">No interests added yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="info-card">
+        <h2>Ride preferences</h2>
+        <p><strong>Music:</strong> {{ student_profile.music_tag.label|default:"No preference" }}</p>
+        <p><strong>Conversation:</strong> {{ student_profile.conversation_label }}</p>
+        <p><strong>Luggage space required:</strong> {{ student_profile.luggage_space_required|yesno:"Yes,No" }}</p>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
