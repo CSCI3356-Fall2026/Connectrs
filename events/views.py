@@ -11,6 +11,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from connections.models import ConnectionRequest
+
 from .forms import EventForm, RsvpForm
 from .models import Event, Rsvp, Tag
 
@@ -251,8 +253,20 @@ def event_detail(request, event_id):
 
     rsvps = list(event.rsvps.select_related("user").order_by("created_at", "id"))
     my_rsvp = None
+    connections_going = []
     if request.user.is_authenticated:
         my_rsvp = next((r for r in rsvps if r.user_id == request.user.id), None)
+        connections = ConnectionRequest.objects.filter(
+            Q(from_user=request.user) | Q(to_user=request.user),
+            status=ConnectionRequest.Status.ACCEPTED,
+        )
+        connected_ids = set()
+        for from_id, to_id in connections.values_list("from_user_id", "to_user_id"):
+            connected_ids.add(to_id if from_id == request.user.id else from_id)
+        connections_going = [
+            r.user for r in rsvps
+            if r.status == Rsvp.GOING and r.user_id in connected_ids and r.user.is_active
+        ]
 
     return render(
         request,
@@ -262,6 +276,7 @@ def event_detail(request, event_id):
             "going_rsvps": [r for r in rsvps if r.status == Rsvp.GOING],
             "waitlist_rsvps": [r for r in rsvps if r.status == Rsvp.WAITLIST],
             "my_rsvp": my_rsvp,
+            "connections_going": connections_going,
             "is_full": event.is_full,
         }
     )
