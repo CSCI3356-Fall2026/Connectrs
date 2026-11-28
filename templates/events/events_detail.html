@@ -102,10 +102,21 @@
         {{ event.going }}
         {% if going_rsvps %}
             <span class="attendee-names">
-                {% for rsvp in going_rsvps %}<a href="{% url 'student_profile' rsvp.user_id %}">{{ rsvp.user.username }}</a>{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% for rsvp in going_rsvps %}<a href="{% url 'student_profile' rsvp.user_id %}">{{ rsvp.user.get_full_name|default:rsvp.user.username }}</a>{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
             </span>
         {% endif %}
     </p>
+
+    {% if user.is_authenticated %}
+        <p>
+            <strong>Connections going:</strong>
+            {% for student in connections_going %}
+                <a href="{% url 'student_profile' student.id %}">{{ student.get_full_name|default:student.username }}</a>{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                None of your connections are going yet.
+            {% endfor %}
+        </p>
+    {% endif %}
 
     {% if waitlist_rsvps %}
         <p>
