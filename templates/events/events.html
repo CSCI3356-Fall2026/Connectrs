@@ -24,6 +24,17 @@
         </header>
 
 
+        {% if user.is_authenticated %}
+            <nav class="events-filters" aria-label="My events">
+                <div class="segmented">
+                    {% for chip in my_event_chips %}
+                        <a href="{{ chip.url }}" class="segmented-item{% if chip.active %} active{% endif %}"
+                           {% if chip.active %}aria-current="true"{% endif %}>{{ chip.label }}</a>
+                    {% endfor %}
+                </div>
+            </nav>
+        {% endif %}
+
         <!-- 1. Content type tabs -->
         <nav class="events-tabs" aria-label="Type of post">
             {% for chip in type_chips %}

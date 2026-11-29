@@ -29,6 +29,13 @@ TYPE_LABELS = {
     "rideshare": "Rideshares",
 }
 
+MY_EVENT_FILTERS = {
+    "all": "All events",
+    "created": "Created by me",
+    "going": "I'm going",
+    "waitlisted": "Waitlisted",
+}
+
 DATE_FILTERS = {
     "upcoming": "Upcoming",
     "today": "Today",
@@ -78,6 +85,10 @@ def _short(d):
 def events(request):
     today = timezone.localdate()
 
+    mine = request.GET.get("mine", "all")
+    if mine not in MY_EVENT_FILTERS or not request.user.is_authenticated:
+        mine = "all"
+
     type_key = request.GET.get("type", DEFAULT_TYPE)
     if type_key not in TYPE_FILTERS:
         type_key = DEFAULT_TYPE
@@ -102,6 +113,16 @@ def events(request):
     custom = bool(start or end)
 
     qs = _with_counts(Event.objects.select_related("club").prefetch_related("tags", "rsvps__user"))
+    if mine == "created":
+        qs = qs.filter(creator=request.user)
+    elif mine in ("going", "waitlisted"):
+        status = Rsvp.GOING if mine == "going" else Rsvp.WAITLIST
+        my_event_ids = Rsvp.objects.filter(
+            user=request.user,
+            status=status,
+        ).values_list("event_id", flat=True)
+        qs = qs.filter(id__in=my_event_ids)
+
     if TYPE_FILTERS[type_key]:
         qs = qs.filter(event_type=TYPE_FILTERS[type_key])
     if custom:
@@ -126,10 +147,23 @@ def events(request):
 
     # Current filters, so each control keeps the others
     current = {
-        "type": type_key, "when": when, "tag": tags, "q": q,
-        "start": start.isoformat() if start else "", "end": end.isoformat() if end else "",
+        "mine": mine,
+        "type": type_key,
+        "when": when,
+        "tag": tags,
+        "q": q,
+        "start": start.isoformat() if start else "",
+        "end": end.isoformat() if end else "",
     }
-    defaults = {"type": DEFAULT_TYPE, "when": DEFAULT_WHEN, "tag": [], "q": "", "start": "", "end": ""}
+    defaults = {
+        "mine": "all",
+        "type": DEFAULT_TYPE,
+        "when": DEFAULT_WHEN,
+        "tag": [],
+        "q": "",
+        "start": "",
+        "end": "",
+    }
 
     def pairs(**changes):
         params = {**current, **changes}
@@ -178,6 +212,9 @@ def events(request):
     when_label = "Custom dates" if custom else DATE_FILTERS[when]
     heading = when_label if type_key == DEFAULT_TYPE else f"{when_label} · {TYPE_LABELS[type_key]}"
 
+    if mine != "all":
+        heading = f"{MY_EVENT_FILTERS[mine]} · {heading}"
+
     return render(
         request,
         "events/events.html",
@@ -186,6 +223,14 @@ def events(request):
             "result_count": len(results),
             "heading": heading,
             "active_filters": active,
+            "my_event_chips": [
+                {
+                    "label": label,
+                    "url": url_with(mine=key),
+                    "active": key == mine,
+                }
+                for key, label in MY_EVENT_FILTERS.items()
+            ],
             "type_chips": [
                 {"label": TYPE_LABELS[k], "url": url_with(type=k), "active": k == type_key}
                 for k in TYPE_FILTERS
@@ -206,9 +251,15 @@ def events(request):
             "range_hidden": pairs(start="", end="", when=DEFAULT_WHEN),
             "q": q,
             "tag": tags,
-            "has_filters": bool(q or tags or custom or type_key != DEFAULT_TYPE or when != DEFAULT_WHEN),
+            "has_filters": bool(
+                mine != "all" or q or tags or custom
+                or type_key != DEFAULT_TYPE or when != DEFAULT_WHEN
+            ),
             "clear_url": reverse("events"),
-            "clear_filters_url": url_with(q="", tag=[], when=DEFAULT_WHEN, start="", end=""),
+            "clear_filters_url": url_with(
+                mine="all", q="", tag=[],
+                when=DEFAULT_WHEN, start="", end="",
+            ),
         }
     )
 
