@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+<span data-live-events hidden></span>
 
     <div class="events-page">
 
@@ -23,67 +24,93 @@
         </header>
 
 
-        <!-- Search -->
+        {% if user.is_authenticated %}
+            <nav class="events-filters" aria-label="My events">
+                <div class="segmented">
+                    {% for chip in my_event_chips %}
+                        <a href="{{ chip.url }}" class="segmented-item{% if chip.active %} active{% endif %}"
+                           {% if chip.active %}aria-current="true"{% endif %}>{{ chip.label }}</a>
+                    {% endfor %}
+                </div>
+            </nav>
+        {% endif %}
+
+        <!-- 1. Content type tabs -->
+        <nav class="events-tabs" aria-label="Type of post">
+            {% for chip in type_chips %}
+                <a href="{{ chip.url }}" class="events-tab{% if chip.active %} active{% endif %}"
+                   {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>
+            {% endfor %}
+        </nav>
+
+        <!-- 2. Search -->
         <section class="events-search">
-
             <form method="GET" action="{% url 'events' %}" class="search-form">
-
-                {% for name, value in hidden_params.items %}
+                {% for name, value in hidden_params %}
                     <input type="hidden" name="{{ name }}" value="{{ value }}">
                 {% endfor %}
-
                 <input type="search" name="q" value="{{ q }}"
-                       placeholder="Search title, place, or tag"
+                       placeholder="Search events, destinations, or keywords"
                        aria-label="Search events">
-
                 <button type="submit" class="btn btn--primary">Search</button>
-
-                {% if has_filters %}
-                    <a href="{{ clear_url }}" class="clear-link">Clear filters</a>
-                {% endif %}
-
             </form>
-
         </section>
 
-
-        <!-- Filters -->
-        <section class="events-filters">
-
-            {% for chip in type_chips %}
-                <a href="{{ chip.url }}"
-                   class="filter-button {% if chip.active %}active{% endif %}">
-                    {{ chip.label }}
-                </a>
-            {% endfor %}
-
-        </section>
-
-        <section class="events-filters events-filters-secondary">
-
-            {% for chip in date_chips %}
-                <a href="{{ chip.url }}"
-                   class="filter-button {% if chip.active %}active{% endif %}">
-                    {{ chip.label }}
-                </a>
-            {% endfor %}
-
-        </section>
-
-        {% if tag_chips %}
-            <section class="events-filters events-filters-secondary">
-
-                <span class="filter-label">Tags</span>
-
-                {% for chip in tag_chips %}
-                    <a href="{{ chip.url }}"
-                       class="event-tag {% if chip.active %}active{% endif %}">
-                        {{ chip.label }}
-                    </a>
+        <!-- 3. Date -->
+        <section class="events-filters events-dates">
+            <div class="segmented" role="group" aria-label="Date">
+                {% for chip in date_chips %}
+                    <a href="{{ chip.url }}" class="segmented-item{% if chip.active %} active{% endif %}"
+                       {% if chip.active %}aria-current="true"{% endif %}>{{ chip.label }}</a>
                 {% endfor %}
+            </div>
 
+            <details class="more-filters"{% if custom_range %} open{% endif %}>
+                <summary>Custom dates</summary>
+                <form method="GET" action="{% url 'events' %}" class="range-form">
+                    {% for name, value in range_hidden %}
+                        <input type="hidden" name="{{ name }}" value="{{ value }}">
+                    {% endfor %}
+                    <label>From <input type="date" name="start" value="{{ start }}"></label>
+                    <label>To <input type="date" name="end" value="{{ end }}"></label>
+                    <button type="submit" class="btn btn--outline">Apply</button>
+                    <a href="{{ all_dates_url }}" class="clear-link">Show all dates</a>
+                </form>
+            </details>
+        </section>
+
+        <!-- 4. Tags -->
+        {% if tag_chips %}
+            <section class="events-filters events-tags">
+                <span class="filter-label">Tags</span>
+                {% for chip in tag_chips %}
+                    <a href="{{ chip.url }}" class="event-tag{% if chip.active %} active{% endif %}"
+                       {% if chip.active %}aria-pressed="true"{% endif %}>{{ chip.label }}</a>
+                {% endfor %}
+                {% if more_tag_chips %}
+                    <details class="more-tags">
+                        <summary>More tags ({{ more_tag_chips|length }})</summary>
+                        <div class="more-tags-list">
+                            {% for chip in more_tag_chips %}
+                                <a href="{{ chip.url }}" class="event-tag">{{ chip.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
             </section>
         {% endif %}
+
+        <!-- 5. Results header -->
+        <section class="results-bar" aria-live="polite">
+            <h2 class="results-title">{{ heading }}</h2>
+            <span class="results-count">{{ result_count }} result{{ result_count|pluralize }}</span>
+            {% for f in active_filters %}
+                <a href="{{ f.remove }}" class="active-filter" aria-label="Remove filter {{ f.label }}">{{ f.label }} <span aria-hidden="true">×</span></a>
+            {% endfor %}
+            {% if has_filters %}
+                <a href="{{ clear_filters_url }}" class="clear-link">Clear all</a>
+            {% endif %}
+        </section>
 
 
         <!-- Events -->
@@ -261,7 +288,7 @@
                     </p>
 
                     {% if has_filters %}
-                        <a href="{{ clear_url }}" class="btn btn--accent">Clear filters</a>
+                        <a href="{{ clear_filters_url }}" class="btn btn--accent">Clear filters</a>
                     {% else %}
                         <a href="{% url 'create_event' %}" class="btn btn--accent">Create an Event</a>
                     {% endif %}

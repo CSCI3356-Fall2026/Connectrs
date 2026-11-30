@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">
 </head>
-<body>
+<body{% if user.is_authenticated %} data-live-url="{% url 'live_status' %}"{% endif %} data-events-url="{% url 'events_version' %}">
     {% include "navbar.html" %}
 
     <main>
@@ -24,5 +24,7 @@
     </main>
 
     {% include "footer.html" %}
+
+    <script src="{% static 'js/live.js' %}"></script>
 </body>
 </html>

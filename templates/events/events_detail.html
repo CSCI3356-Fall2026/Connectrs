@@ -2,6 +2,7 @@
 {% load socialaccount %}
 
 {% block content %}
+<span data-live-events hidden></span>
 
 <section class="event-detail card">
 
@@ -101,10 +102,21 @@
         {{ event.going }}
         {% if going_rsvps %}
             <span class="attendee-names">
-                {% for rsvp in going_rsvps %}<a href="{% url 'student_profile' rsvp.user_id %}">{{ rsvp.user.username }}</a>{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% for rsvp in going_rsvps %}<a href="{% url 'student_profile' rsvp.user_id %}">{{ rsvp.user.get_full_name|default:rsvp.user.username }}</a>{% if rsvp.seats_offered %} (driving {{ rsvp.seats_offered }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
             </span>
         {% endif %}
     </p>
+
+    {% if user.is_authenticated %}
+        <p>
+            <strong>Connections going:</strong>
+            {% for student in connections_going %}
+                <a href="{% url 'student_profile' student.id %}">{{ student.get_full_name|default:student.username }}</a>{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                None of your connections are going yet.
+            {% endfor %}
+        </p>
+    {% endif %}
 
     {% if waitlist_rsvps %}
         <p>
@@ -163,6 +175,14 @@
             </p>
         {% endif %}
     </div>
+
+    {% if user.is_authenticated and user.id == event.creator_id %}
+        <form method="POST" action="{% url 'event_delete' event.id %}" class="rsvp-form"
+              onsubmit="return confirm('Delete this event for everyone?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger">Delete event</button>
+        </form>
+    {% endif %}
 
     <p class="back-link">
         <a href="{% url 'events' %}">← Back to events</a>
