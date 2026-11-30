@@ -13,7 +13,6 @@
         <!-- Navigation -->
         <div class="navbar-links">
             <a href="{% url 'home' %}#how-it-works">About</a>
-            <a href="{% url 'connections' %}"{% if '/community/' in request.path %} class="active" aria-current="page"{% endif %}>Community</a>
             <a href="{% url 'club_list' %}"{% if '/clubs/' in request.path %} class="active" aria-current="page"{% endif %}>Clubs</a>
             <a href="{% url 'connections' %}"{% if '/community/' in request.path %} class="active" aria-current="page"{% endif %}>Community{% if user.is_authenticated %} <span id="nav-alerts" class="conn-count conn-count--alert"{% if not nav_alerts %} hidden{% endif %} aria-label="New requests and messages">{{ nav_alerts }}</span>{% endif %}</a>
 
