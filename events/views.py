@@ -14,7 +14,8 @@ from django.views.decorators.http import require_POST
 from connections.models import ConnectionRequest
 
 from .forms import EventForm, RsvpForm
-from .models import Event, Rsvp, Tag
+from .models import Event, Payment, Rsvp, Tag
+from .payments import can_mark, payers_for, payment_context
 
 TYPE_FILTERS = {
     "all": None,
@@ -329,6 +330,7 @@ def event_detail(request, event_id):
             "my_rsvp": my_rsvp,
             "connections_going": connections_going,
             "is_full": event.is_full,
+            "payment": payment_context(event, rsvps, request.user),
         }
     )
 
@@ -341,10 +343,37 @@ def events_version(request):
         total=Count("id"), going=Count("id", filter=Q(status=Rsvp.GOING)), newest=Max("id")
     )
     events = Event.objects.aggregate(total=Count("id"), newest=Max("id"))
+    payments = Payment.objects.aggregate(total=Count("id"), newest=Max("id"))
     token = "-".join(
-        str(v or 0) for v in (events["total"], events["newest"], rsvps["total"], rsvps["going"], rsvps["newest"])
+        str(v or 0) for v in (events["total"], events["newest"], rsvps["total"], rsvps["going"], rsvps["newest"],
+                  payments["total"], payments["newest"])
     )
     return JsonResponse({"version": token})
+
+
+@login_required
+@require_POST
+def event_paid(request, event_id):
+    """Mark a rider's share as paid, or undo it. Riders mark themselves; the person being
+    paid can mark any rider (for example, someone who paid in cash)."""
+    event = get_object_or_404(Event.objects.prefetch_related("rsvps__user"), id=event_id)
+    if not event.has_payments:
+        raise Http404
+    me = request.user
+    payee = event.payee
+    payer_ids = {u.id for u in payers_for(event, list(event.rsvps.all()), payee)}
+    try:
+        payer_id = int(request.POST.get("payer") or me.id)
+    except ValueError:
+        raise Http404
+    if not can_mark(me, payee, payer_ids, payer_id):
+        raise Http404
+
+    if request.POST.get("action") == "unpaid":
+        Payment.objects.filter(event=event, payer_id=payer_id).delete()
+    else:
+        Payment.objects.get_or_create(event=event, payer_id=payer_id, defaults={"marked_by": me})
+    return redirect("event_detail", event_id=event.id)
 
 
 @login_required

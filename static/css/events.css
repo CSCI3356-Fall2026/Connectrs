@@ -669,3 +669,49 @@
 .club-tools h3 { margin: 20px 0 8px; font-family: var(--font-display); font-size: 15px; color: var(--color-text-primary); }
 .club-tools p { padding: 8px 0; border-top: 0; line-height: 1.6; }
 .club-tools .inline-form { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: middle; }
+
+/* ---------- Payments ---------- */
+.payments {
+    margin: 24px 0;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: 12px;
+}
+.payments h2 { margin: 0 0 8px; font-size: 20px; }
+.payments-intro { margin: 0 0 12px; }
+.pay-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.pay-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: var(--font-size-control);
+    transition: filter 0.15s ease;
+}
+.pay-btn:hover { filter: brightness(0.92); }
+.pay-btn--venmo { background: #3D95CE; }
+.pay-btn--venmo strong { font-style: italic; letter-spacing: 0.02em; }
+.pay-btn--cashapp { background: #00D632; color: #04210d; }
+.payments-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.payments-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-divider);
+}
+.payments-list form { margin-left: auto; }
+.paid-badge, .unpaid-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+}
+.paid-badge { background: var(--color-brand-primary-soft); color: var(--color-brand-secondary); }
+.unpaid-badge { background: var(--color-background); color: var(--color-text-secondary); }
+.payments .inline-form { display: flex; align-items: center; gap: 10px; }
+.btn--small { padding: 4px 12px; font-size: var(--font-size-small); }

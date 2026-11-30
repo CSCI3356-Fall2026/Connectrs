@@ -54,6 +54,9 @@ class Profile(models.Model):
     # Toggleable tags, grouped by category on the Interest model.
     interests = models.ManyToManyField(Interest, blank=True, related_name="profiles")
 
+    # Payment handles, shown only to people on the same ride. Stored without the @ or $.
+    venmo_username = models.CharField(max_length=30, blank=True)
+    cashapp_tag = models.CharField(max_length=21, blank=True)
     # Simple on/off preferences.
     push_notifications = models.BooleanField(default=False)
     luggage_space_required = models.BooleanField(default=False)

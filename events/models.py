@@ -130,6 +130,23 @@ class Event(models.Model):
             return None
         return min(drivers, key=lambda r: (r.created_at, r.id)).user
 
+    @property
+    def has_payments(self):
+        """Rides with a price can be paid for. Plain social events can't."""
+        if not self.price_per_person:
+            return False
+        return self.event_type in (self.REQUEST, self.RIDESHARE) or self.ride_setting in (
+            self.DRIVERS_WELCOME, self.RIDE_PROVIDED)
+
+    @property
+    def payee(self):
+        """Who gets paid. A BC student offering a ride (the earliest going driver) is paid
+        directly. With no driver it is an outside ride such as an Uber, so the creator is paid."""
+        drivers = [r for r in self.rsvps.all() if r.status == Rsvp.GOING and r.seats_offered > 0]
+        if drivers:
+            return min(drivers, key=lambda r: (r.created_at, r.id)).user
+        return self.creator
+
     def has_room(self):
         """True if one more person can go without waitlisting. Reads the database,
         so call it inside a transaction that locks the event row."""
@@ -183,3 +200,20 @@ class Rsvp(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.event}"
+
+
+class Payment(models.Model):
+    """A rider's share of a ride, marked as paid. Payments happen in Venmo or Cash App,
+    so this is a self-reported record: the rider or the person being paid can set it."""
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="payments")
+    payer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="payments_made")
+    marked_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event", "payer"], name="one_payment_per_rider"),
+        ]
+
+    def __str__(self):
+        return f"{self.payer} paid for {self.event}"

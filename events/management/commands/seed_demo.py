@@ -111,6 +111,8 @@ class Command(BaseCommand):
                 bio=bio,
                 conversation_level=convo,
                 luggage_space_required=luggage,
+                venmo_username=f"{username}-demo" if len(username) > 2 else "",
+                cashapp_tag=f"{username}demo",
             )
             tags = list(Interest.objects.filter(category=Interest.INTEREST, name__in=interests))
             if music:

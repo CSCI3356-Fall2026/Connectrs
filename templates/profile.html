@@ -247,6 +247,20 @@
                     </div>
                 </div>
 
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="{{ form.venmo_username.id_for_label }}">{{ form.venmo_username.label }}</label>
+                        {{ form.venmo_username }}
+                        <span class="field-help">{{ form.venmo_username.help_text }}</span>
+                        {{ form.venmo_username.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.cashapp_tag.id_for_label }}">{{ form.cashapp_tag.label }}</label>
+                        {{ form.cashapp_tag }}
+                        <span class="field-help">{{ form.cashapp_tag.help_text }}</span>
+                        {{ form.cashapp_tag.errors }}
+                    </div>
+                </div>
                 <div class="field">
                     <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
                     {{ form.bio }}
