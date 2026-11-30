@@ -11,6 +11,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from connections.models import ConnectionRequest, Message
+from clubs.models import ClubInvite, ClubMembership
 from events.models import Event, Rsvp
 
 # can be replaced with database later
@@ -130,6 +131,14 @@ def profile(request):
     return render(request, "profile.html", {
         'student_profile': student_profile,
         'form': form,
+        'managed_clubs': request.user.managed_clubs.order_by('name'),
+        'club_invites': ClubInvite.objects.filter(
+            invited_user=request.user, club__status='ACTIVE',
+        ).select_related('club', 'invited_by').order_by('club__name'),
+        # Clubs joined as a member, leaving out clubs they run (already listed above)
+        'member_clubs': ClubMembership.objects.filter(
+            user=request.user, status=ClubMembership.MEMBER,
+        ).exclude(club__managers=request.user).select_related('club').order_by('club__name'),
     })
 
 

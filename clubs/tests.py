@@ -17,7 +17,7 @@ from connectrs.adapters import BCOnlyAdapter
 from events.forms import EventForm
 from events.models import Event
 from .forms import ClubRequestForm, MAX_DOCUMENT_BYTES
-from .models import Club, ClubMembership, ClubRequest
+from .models import Club, ClubInvite, ClubMembership, ClubRequest
 
 
 def pdf(name="proof.pdf", size=None):
@@ -466,3 +466,243 @@ class ClubMembershipTests(ClubTestMixin, TestCase):
         self.assertNotContains(self.client.get(url), "Ambassador tools")
         self.client.force_login(self.ambassador)
         self.assertContains(self.client.get(url), "Ambassador tools")
+
+
+class ClubWithdrawTests(ClubTestMixin, TestCase):
+
+    def submit_request(self, name="Boston College Computer Science Society"):
+        self.client.force_login(self.student)
+        self.client.post(reverse("request_club"), {
+            **club_form_data(club_name=name), "document": pdf(),
+        })
+        return ClubRequest.objects.get(club_name=name)
+
+    def test_requester_can_withdraw_pending_club(self):
+        club_request = self.submit_request()
+        club_id = club_request.club_id
+        document_path = os.path.join(self.tmp_media, club_request.document.name)
+        self.assertTrue(os.path.exists(document_path))
+
+        response = self.client.post(reverse("club_withdraw", args=[club_id]))
+
+        self.assertRedirects(response, reverse("club_list"))
+        self.assertFalse(Club.objects.filter(id=club_id).exists())
+        self.assertFalse(ClubRequest.objects.exists())
+        self.assertFalse(os.path.exists(document_path))
+
+    def test_withdraw_frees_the_name(self):
+        club_request = self.submit_request()
+        self.client.post(reverse("club_withdraw", args=[club_request.club_id]))
+
+        response = self.client.post(reverse("request_club"), {
+            **club_form_data(), "document": pdf(),
+        })
+        self.assertRedirects(response, reverse("club_request_sent"))
+
+    def test_other_user_cannot_withdraw(self):
+        club_request = self.submit_request()
+        other = User.objects.create_user("other", email="other@bc.edu", password="pw-123456")
+        self.client.force_login(other)
+
+        response = self.client.post(reverse("club_withdraw", args=[club_request.club_id]))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Club.objects.filter(id=club_request.club_id).exists())
+        self.assertTrue(ClubRequest.objects.filter(pk=club_request.pk).exists())
+
+    def test_active_club_cannot_be_withdrawn(self):
+        club_request = self.submit_request()
+        Club.objects.filter(id=club_request.club_id).update(status=Club.ACTIVE)
+        self.client.force_login(self.student)
+
+        response = self.client.post(reverse("club_withdraw", args=[club_request.club_id]))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Club.objects.filter(id=club_request.club_id).exists())
+
+    def test_withdraw_requires_post(self):
+        club_request = self.submit_request()
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("club_withdraw", args=[club_request.club_id]))
+
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(Club.objects.filter(id=club_request.club_id).exists())
+
+    def test_withdraw_button_shown_to_requester(self):
+        club_request = self.submit_request()
+        url = reverse("club_detail", args=[club_request.club_id])
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(url), "Withdraw request")
+
+        # Pending clubs are hidden from everyone who isn't a manager
+        other = User.objects.create_user("other", email="other@bc.edu", password="pw-123456")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+
+class ProfileClubCardTests(ClubTestMixin, TestCase):
+
+    def test_ambassador_sees_club_with_manage_button(self):
+        club = Club.objects.create(name="Hiking Club", status=Club.ACTIVE)
+        club.managers.add(self.student)
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertContains(response, "Hiking Club")
+        self.assertContains(response, reverse("club_detail", args=[club.id]))
+        self.assertContains(response, "Manage")
+
+    def test_pending_club_shows_status(self):
+        self.submit_for_profile()
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertContains(response, "Boston College Computer Science Society")
+        self.assertContains(response, "Pending")
+
+    def test_non_ambassador_sees_empty_state_and_request_button(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertContains(response, "You don't run a club yet.")
+        self.assertContains(response, reverse("request_club"))
+
+    def submit_for_profile(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("request_club"), {
+            **club_form_data(), "document": pdf(),
+        })
+
+    def test_member_club_listed_under_member_of(self):
+        club = Club.objects.create(name="Chess Club", status=Club.ACTIVE)
+        ClubMembership.objects.create(club=club, user=self.student, status=ClubMembership.MEMBER)
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertContains(response, "Member of")
+        self.assertContains(response, "Chess Club")
+        self.assertContains(response, reverse("club_detail", args=[club.id]))
+
+    def test_run_club_not_repeated_under_member_of(self):
+        club = Club.objects.create(name="Hiking Club", status=Club.ACTIVE)
+        club.managers.add(self.student)
+        ClubMembership.objects.create(club=club, user=self.student, status=ClubMembership.MEMBER)
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertNotContains(response, "Member of")
+        self.assertEqual(response.content.decode().count("Hiking Club"), 1)
+
+
+class ClubInviteTests(ClubTestMixin, TestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.club = Club.objects.create(name="Chess Club", status=Club.ACTIVE)
+        self.club.managers.add(self.student)
+        self.friend = User.objects.create_user("friend", email="friend@bc.edu", password="pw-123456")
+        self.client.force_login(self.student)
+
+    def invite(self, email):
+        return self.client.post(reverse("club_invite", args=[self.club.id]), {"email": email})
+
+    def test_manager_invites_bc_email(self):
+        self.invite("Friend@bc.edu")
+        self.assertTrue(ClubInvite.objects.filter(club=self.club, invited_user=self.friend).exists())
+
+    def test_rejects_non_bc_email(self):
+        self.invite("friend@gmail.com")
+        self.assertFalse(ClubInvite.objects.exists())
+
+    def test_unknown_bc_email_rejected(self):
+        self.invite("nobody@bc.edu")
+        self.assertFalse(ClubInvite.objects.exists())
+
+    def test_existing_ambassador_rejected(self):
+        self.club.managers.add(self.friend)
+        self.invite("friend@bc.edu")
+        self.assertEqual(ClubInvite.objects.count(), 0)
+
+    def test_duplicate_invite_not_created_twice(self):
+        self.invite("friend@bc.edu")
+        self.invite("friend@bc.edu")
+        self.assertEqual(ClubInvite.objects.count(), 1)
+
+    def test_non_ambassador_cannot_invite(self):
+        self.client.force_login(self.friend)
+        response = self.client.post(reverse("club_invite", args=[self.club.id]), {"email": "student@bc.edu"})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(ClubInvite.objects.exists())
+
+    def test_cannot_invite_to_pending_club(self):
+        Club.objects.filter(pk=self.club.pk).update(status=Club.PENDING)
+        self.invite("friend@bc.edu")
+        self.assertFalse(ClubInvite.objects.exists())
+
+    def test_accept_makes_ambassador(self):
+        invite = ClubInvite.objects.create(club=self.club, invited_user=self.friend, invited_by=self.student)
+        self.client.force_login(self.friend)
+        response = self.client.post(reverse("club_invite_respond", args=[invite.id]), {"action": "accept"})
+        self.assertRedirects(response, reverse("profile"))
+        self.assertTrue(self.club.managers.filter(pk=self.friend.pk).exists())
+        self.assertFalse(ClubInvite.objects.exists())
+
+    def test_decline_does_not_make_ambassador(self):
+        invite = ClubInvite.objects.create(club=self.club, invited_user=self.friend, invited_by=self.student)
+        self.client.force_login(self.friend)
+        self.client.post(reverse("club_invite_respond", args=[invite.id]), {"action": "decline"})
+        self.assertFalse(self.club.managers.filter(pk=self.friend.pk).exists())
+        self.assertFalse(ClubInvite.objects.exists())
+
+    def test_only_invitee_can_respond(self):
+        invite = ClubInvite.objects.create(club=self.club, invited_user=self.friend, invited_by=self.student)
+        response = self.client.post(reverse("club_invite_respond", args=[invite.id]), {"action": "accept"})
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(ClubInvite.objects.filter(pk=invite.pk).exists())
+
+    def test_profile_shows_invitation(self):
+        ClubInvite.objects.create(club=self.club, invited_user=self.friend, invited_by=self.student)
+        self.client.force_login(self.friend)
+        response = self.client.get(reverse("profile"))
+        self.assertContains(response, "Club invitations")
+        self.assertContains(response, "Chess Club")
+
+    def test_last_ambassador_cannot_step_down(self):
+        response = self.client.post(reverse("club_step_down", args=[self.club.id]))
+        self.assertRedirects(response, reverse("club_detail", args=[self.club.id]))
+        self.assertTrue(self.club.managers.filter(pk=self.student.pk).exists())
+
+    def test_ambassador_can_step_down_when_another_exists(self):
+        self.club.managers.add(self.friend)
+        self.client.post(reverse("club_step_down", args=[self.club.id]))
+        self.assertFalse(self.club.managers.filter(pk=self.student.pk).exists())
+        self.assertTrue(self.club.managers.filter(pk=self.friend.pk).exists())
+
+
+class ClubListSearchTests(ClubTestMixin, TestCase):
+
+    def setUp(self):
+        super().setUp()
+        Club.objects.create(name="Chess Club", status=Club.ACTIVE)
+        Club.objects.create(name="Film Society", status=Club.ACTIVE)
+        self.client.force_login(self.student)
+
+    def test_search_filters_by_name(self):
+        response = self.client.get(reverse("club_list"), {"q": "chess"})
+        self.assertContains(response, "Chess Club")
+        self.assertNotContains(response, "Film Society")
+
+    def test_no_match_message(self):
+        response = self.client.get(reverse("club_list"), {"q": "zzz"})
+        self.assertContains(response, "No clubs match")
+
+    def test_request_club_button_on_list(self):
+        response = self.client.get(reverse("club_list"))
+        self.assertContains(response, reverse("request_club"))
+        self.assertContains(response, 'name="q"')

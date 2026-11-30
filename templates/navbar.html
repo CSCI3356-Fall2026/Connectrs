@@ -14,6 +14,7 @@
         <div class="navbar-links">
             <a href="{% url 'home' %}#how-it-works">About</a>
             <a href="{% url 'connections' %}"{% if '/community/' in request.path %} class="active" aria-current="page"{% endif %}>Community</a>
+            <a href="{% url 'club_list' %}"{% if '/clubs/' in request.path %} class="active" aria-current="page"{% endif %}>Clubs</a>
 
             <a href="{% url 'events' %}"{% if '/events/' in request.path %} class="active" aria-current="page"{% endif %}>Events</a>
 
