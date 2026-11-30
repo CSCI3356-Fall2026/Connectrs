@@ -6,8 +6,18 @@
 
     <h1>{{ club.name }}</h1>
 
+    {% for message in messages %}
+        <p class="form-intro">{{ message }}</p>
+    {% endfor %}
+
     {% if club.status != "ACTIVE" %}
         <p class="form-intro">This club is waiting for admin approval. Members can't join until it's approved.</p>
+        {% if is_requester %}
+            <form method="POST" action="{% url 'club_withdraw' club.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--outline btn--block">Withdraw request</button>
+            </form>
+        {% endif %}
     {% endif %}
 
     <p>
@@ -47,6 +57,24 @@
     {% if is_manager %}
         <section class="club-tools card card--alt">
             <h2>Ambassador tools</h2>
+
+            <h3>Ambassadors</h3>
+            <form method="POST" action="{% url 'club_invite' club.id %}" class="inline-form">
+                {% csrf_token %}
+                <input type="email" name="email" placeholder="name@bc.edu" required aria-label="BC email to invite">
+                <button type="submit" class="btn btn--primary btn--small">Invite</button>
+            </form>
+            {% if pending_invites %}
+                <p class="muted">Pending invites: {% for invite in pending_invites %}{{ invite.invited_user.email }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            {% endif %}
+            {% if ambassador_count > 1 %}
+                <form method="POST" action="{% url 'club_step_down' club.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--outline btn--small">Step down as ambassador</button>
+                </form>
+            {% else %}
+                <p class="muted">You're the only ambassador, so you can't step down yet. Invite another ambassador first.</p>
+            {% endif %}
 
             <h3>Join requests</h3>
             {% for membership in join_requests %}

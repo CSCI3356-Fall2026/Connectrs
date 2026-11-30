@@ -116,3 +116,30 @@ class ClubRequest(models.Model):
 
     def __str__(self):
         return f"{self.club_name} ({self.get_status_display()})"
+
+
+class ClubInvite(models.Model):
+    # An ambassador invites a BC student to co-run an active club.
+    # Accepting makes them an ambassador; declining or accepting removes the invite.
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="invites")
+    invited_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="club_invites",
+    )
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sent_club_invites",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["club", "invited_user"], name="unique_club_invite"),
+        ]
+
+    def __str__(self):
+        return f"Invite: {self.invited_user} to {self.club}"
