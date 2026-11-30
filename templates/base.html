@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{% static 'css/connections.css' %}">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/notifications.css' %}">
 </head>
 <body{% if user.is_authenticated %} data-live-url="{% url 'live_status' %}"{% endif %} data-events-url="{% url 'events_version' %}">
     {% include "navbar.html" %}
@@ -26,5 +27,6 @@
     {% include "footer.html" %}
 
     <script src="{% static 'js/live.js' %}"></script>
+    <script src="{% static 'js/notifications.js' %}"></script>
 </body>
 </html>

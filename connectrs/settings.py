@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'clubs',
     'profiles',
     'connections',
+    'notifications',
 ]
 
 MIDDLEWARE = [
@@ -76,6 +77,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'connections.context_processors.live_badges',
+                'notifications.context_processors.notification_badge',
             ],
         },
     },
