@@ -14,6 +14,8 @@ from connections.models import ConnectionRequest, Message
 from clubs.models import ClubInvite, ClubMembership
 from events.models import Event, Rsvp
 
+from marketplace.models import Listing
+
 # can be replaced with database later
 RIDE_TYPES = [Event.REQUEST, Event.RIDESHARE]
 
@@ -141,6 +143,11 @@ def profile(request):
         'member_clubs': ClubMembership.objects.filter(
             user=request.user, status=ClubMembership.MEMBER,
         ).exclude(club__managers=request.user).select_related('club').order_by('club__name'),
+        # Everything user listed, plus user is buying
+        'my_listings': Listing.objects.filter(seller=request.user).select_related('buyer'),
+        'my_purchases': Listing.objects.filter(
+            buyer=request.user, status=Listing.RESERVED
+        ).select_related('seller'),
     })
 
 

@@ -15,16 +15,17 @@
             <a href="{% url 'home' %}#how-it-works">About</a>
             <a href="{% url 'club_list' %}"{% if '/clubs/' in request.path %} class="active" aria-current="page"{% endif %}>Clubs</a>
             <a href="{% url 'connections' %}"{% if '/community/' in request.path %} class="active" aria-current="page"{% endif %}>Community{% if user.is_authenticated %} <span id="nav-alerts" class="conn-count conn-count--alert"{% if not nav_alerts %} hidden{% endif %} aria-label="New requests and messages">{{ nav_alerts }}</span>{% endif %}</a>
-
+            <a href="{% url 'marketplace' %}"{% if '/marketplace/' in request.path %} class="active" aria-current="page"{% endif %}>Marketplace</a>
             <a href="{% url 'events' %}"{% if '/events/' in request.path %} class="active" aria-current="page"{% endif %}>Events</a>
-            
-            {% include "notifications/_bell.html" %}
+
             
             {% if user.is_authenticated %}
                 <a href="{% url 'profile' %}"{% if '/profile/' in request.path %} class="active" aria-current="page"{% endif %}>Profile</a>
             {% else %}
                 <a href="{% provider_login_url 'google' %}"{% if '/accounts/' in request.path %} class="active" aria-current="page"{% endif %}>Login</a>
             {% endif %}
+
+            {% include "notifications/_bell.html" %}
 
             <a href="{% url 'events' %}?type=rideshare" class="btn btn--primary btn--large btn-nav">Ride Now {% include "arrow.html" %}</a>
         </div>

@@ -16,6 +16,10 @@ ICONS = {
     Notification.Kind.RSVP: "event",
     Notification.Kind.RIDE_CLAIMED: "car",
     Notification.Kind.WAITLIST_PROMOTED: "event",
+    Notification.Kind.LISTING_CLAIMED: "tag",
+    Notification.Kind.LISTING_SOLD: "tag",
+    Notification.Kind.LISTING_RELEASED: "tag",
+
 }
 
 
