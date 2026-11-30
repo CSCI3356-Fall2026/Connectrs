@@ -1,0 +1,58 @@
+<article class="event-card card card--alt card--hover">
+
+    <div class="event-card-header">
+
+        <span class="event-type">
+            {{ listing.get_category_display }}
+        </span>
+
+        <span class="listing-price">
+            {% if listing.is_free %}Free{% else %}${{ listing.price }}{% endif %}
+        </span>
+
+    </div>
+
+
+    {% if listing.photo %}
+        <img src="{% url 'listing_photo' listing.id %}" alt="" class="event-photo">
+    {% endif %}
+
+    <h2>
+        {{ listing.title }}
+    </h2>
+
+
+    <p class="event-description">
+        {{ listing.description }}
+    </p>
+
+
+    <div class="event-details">
+
+        <span>
+            🏷️ {{ listing.get_condition_display }}
+        </span>
+
+        {% if listing.status != "AVAILABLE" %}
+            <span class="event-full">{{ listing.get_status_display }}</span>
+        {% endif %}
+
+    </div>
+
+
+    <div class="event-card-footer">
+
+        <span class="event-creator">
+            Sold by {{ listing.seller.get_full_name|default:listing.seller.username }}
+        </span>
+
+        <a
+            href="{% url 'listing_detail' listing.id %}"
+            class="btn btn--primary btn--small"
+        >
+            View Item →
+        </a>
+
+    </div>
+
+</article>

@@ -23,6 +23,8 @@ from connections.models import ConnectionRequest, Message
 from events.models import Event, Rsvp, Tag
 from profiles.models import Interest, Profile
 
+from marketplace.models import Listing
+
 DEMO_PASSWORD = "connectrs123"
 
 # username: (first, last, class year, major, second major, bio,
@@ -76,6 +78,7 @@ class Command(BaseCommand):
             clubs = self.create_clubs(users)
             self.create_events(users, clubs)
             self.create_connections(users)
+            self.create_listings(users)
 
         self.stdout.write(self.style.SUCCESS("Sample data is ready."))
         self.stdout.write(f"Log in as any of: {', '.join(USERS)}")
@@ -221,6 +224,33 @@ class Command(BaseCommand):
               origin="Cleveland Circle", destination="TD Garden", capacity=4,
               price_per_person=Decimal("8.50"), tags=["sports", "late night"],
               rsvps=[("sam", G, 0)])
+
+    def create_listings(self, u):
+        def listing(seller, **fields):
+            return Listing.objects.create(seller=u[seller], **fields)
+
+        listing("alex", title="Intro to Microeconomics textbook",
+                description="Mankiw, 9th edition. Some highlighting in the first few chapters.",
+                category=Listing.TEXTBOOKS, condition=Listing.GOOD, price=Decimal("40.00"))
+        listing("jordan", title="Mini fridge",
+                description="3.1 cu ft, fits under a dorm desk. Pickup in Newton.",
+                category=Listing.ELECTRONICS, condition=Listing.LIKE_NEW, price=Decimal("60.00"))
+        listing("priya", title="Hiking backpack, 40L",
+                description="Used on two trips. Rain cover included.",
+                category=Listing.OTHER, condition=Listing.GOOD, price=Decimal("35.00"))
+        listing("taylor", title="Desk lamp",
+                description="Moving out and don't need it. Come grab it.",
+                category=Listing.FURNITURE, condition=Listing.FAIR, price=Decimal("0.00"))
+
+        # Alex is buying this, so log in as morgan to mark it sold or release it.
+        # Claimed after it's created so Morgan gets the "wants to buy" notification.
+        tickets = listing("morgan", title="Two tickets to the BC vs. Syracuse game",
+                          description="Student section. Can't make it anymore.",
+                          category=Listing.TICKETS, condition=Listing.NEW, price=Decimal("25.00"))
+        tickets.status = Listing.RESERVED
+        tickets.buyer = u["alex"]
+        tickets.reserved_at = timezone.now()
+        tickets.save()
 
     def create_connections(self, u):
         A, P = ConnectionRequest.Status.ACCEPTED, ConnectionRequest.Status.PENDING

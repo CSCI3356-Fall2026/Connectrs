@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-narrow card">
+
+    <h1>{% if editing %}Edit listing{% else %}Sell an item{% endif %}</h1>
+
+    <form method="POST" enctype="multipart/form-data"
+          action="{% if editing %}{% url 'edit_listing' listing.id %}{% else %}{% url 'create_listing' %}{% endif %}">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <p>
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="helptext">{{ field.help_text }}</span>
+                {% endif %}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+
+        <button type="submit" class="btn btn--primary btn--block">
+            {% if editing %}Save Changes{% else %}List Item{% endif %}
+        </button>
+
+    </form>
+
+    <p class="back-link">
+        {% if editing %}
+            <a href="{% url 'listing_detail' listing.id %}">← Back to listing</a>
+        {% else %}
+            <a href="{% url 'marketplace' %}">← Back to marketplace</a>
+        {% endif %}
+    </p>
+
+</section>
+
+{% endblock %}

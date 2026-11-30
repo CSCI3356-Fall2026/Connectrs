@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="event-detail card">
+
+    <h1>{{ listing.title }}</h1>
+
+    <p>
+        {{ listing.description|linebreaksbr }}
+    </p>
+
+    {% if listing.photo %}
+        <img src="{% url 'listing_photo' listing.id %}" alt="Photo of {{ listing.title }}" class="event-photo">
+    {% endif %}
+
+    <p>
+        <strong>Price:</strong>
+        {% if listing.is_free %}Free{% else %}${{ listing.price }}{% endif %}
+    </p>
+
+    <p>
+        <strong>Category:</strong>
+        {{ listing.get_category_display }}
+    </p>
+
+    <p>
+        <strong>Condition:</strong>
+        {{ listing.get_condition_display }}
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+        {{ listing.get_status_display }}
+    </p>
+
+    <p>
+        <strong>Seller:</strong>
+        <a href="{% url 'student_profile' listing.seller_id %}">{{ listing.seller.get_full_name|default:listing.seller.username }}</a>
+    </p>
+
+    <p>
+        <strong>Listed:</strong>
+        {{ listing.created_at|date:"M j, Y" }}
+    </p>
+
+    {% if listing.buyer and is_seller %}
+        <p>
+            <strong>Buyer:</strong>
+            <a href="{% url 'student_profile' listing.buyer_id %}">{{ listing.buyer.get_full_name|default:listing.buyer.username }}</a>
+        </p>
+    {% endif %}
+
+    <div class="rsvp-action">
+
+        {% if is_seller %}
+
+            {% if listing.status == "AVAILABLE" %}
+                <p class="rsvp-status">Your item is listed. You'll see the buyer here when someone buys it.</p>
+                <div class="rsvp-form">
+                    <a href="{% url 'edit_listing' listing.id %}" class="btn btn--outline">Edit listing</a>
+                </div>
+
+            {% elif listing.status == "RESERVED" %}
+                <p class="rsvp-status">⏳ {{ listing.buyer.get_full_name|default:listing.buyer.username }} wants to buy this. Mark it sold once you've been paid and handed it off.</p>
+                <form method="POST" action="{% url 'listing_manage' listing.id %}" class="rsvp-form">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="sold" class="btn btn--accent">Mark as sold</button>
+                    <button type="submit" name="action" value="release" class="btn btn--outline">Release to someone else</button>
+                </form>
+
+            {% else %}
+                <p class="rsvp-status">✓ Sold to {{ listing.buyer.get_full_name|default:listing.buyer.username|default:"a student" }} on {{ listing.sold_at|date:"M j" }}.</p>
+            {% endif %}
+
+        {% elif is_buyer %}
+
+            {% if listing.status == "RESERVED" %}
+                <p class="rsvp-status">⏳ You're buying this. Pay the seller when you pick it up, and they'll mark it sold.</p>
+
+                {% if payment %}
+                    <div class="pay-buttons">
+                        {% if payment.venmo_url %}
+                            <a href="{{ payment.venmo_url }}" class="pay-btn pay-btn--venmo" target="_blank" rel="noopener noreferrer">
+                                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><path d="M17.6 5.2c.5.8.7 1.6.7 2.6 0 3.2-2.7 7.3-4.9 10.2H8.4L6.4 5.6l4.4-.4 1.1 8.5c1-1.6 2.2-4.1 2.2-5.8 0-.9-.2-1.5-.4-2z" fill="#3D95CE"/></svg>
+                                <span>Pay with <strong>venmo</strong></span>
+                            </a>
+                        {% endif %}
+                        {% if payment.cashapp_url %}
+                            <a href="{{ payment.cashapp_url }}" class="pay-btn pay-btn--cashapp" target="_blank" rel="noopener noreferrer">
+                                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><text x="12" y="18" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#00D632">$</text></svg>
+                                <span>Pay with <strong>Cash App</strong></span>
+                            </a>
+                        {% endif %}
+                        {% if not payment.venmo_url and not payment.cashapp_url %}
+                            <p class="field-help">The seller hasn't added a Venmo or Cash App yet. Pay in person or message them.</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'listing_cancel' listing.id %}" class="rsvp-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--danger">Cancel purchase</button>
+                </form>
+            {% else %}
+                <p class="rsvp-status">✓ You bought this on {{ listing.sold_at|date:"M j" }}.</p>
+            {% endif %}
+
+        {% elif listing.status == "AVAILABLE" %}
+
+            <form method="POST" action="{% url 'listing_buy' listing.id %}" class="rsvp-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--accent rsvp-button">
+                    Buy for {% if listing.is_free %}free{% else %}${{ listing.price }}{% endif %}
+                </button>
+                <span class="helptext">This holds the item for you. You pay the seller directly, in person or with Venmo or Cash App.</span>
+            </form>
+
+        {% else %}
+
+            <p class="rsvp-status">Someone else is buying this. It'll come back if the sale falls through.</p>
+
+        {% endif %}
+
+        {# Buyer and seller can message once they're connected #}
+        {% if listing.buyer and is_seller or is_buyer %}
+            {% if is_connected %}
+                <p>
+                    <a href="{% url 'thread' other.id %}" class="btn btn--outline">Message {{ other.first_name|default:other.username }}</a>
+                </p>
+            {% elif not connection %}
+                <form method="POST" action="{% url 'connection_send' other.id %}" class="rsvp-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn--outline">Connect to arrange pickup</button>
+                </form>
+            {% elif connection.status == "pending" %}
+                <p class="helptext">Connection request pending. You can message once it's accepted.</p>
+            {% endif %}
+        {% endif %}
+
+    </div>
+
+    {% if is_seller and listing.status != "SOLD" %}
+        <form method="POST" action="{% url 'listing_delete' listing.id %}" class="rsvp-form"
+              onsubmit="return confirm('Delete this listing?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger">Delete listing</button>
+        </form>
+    {% endif %}
+
+    <p class="back-link">
+        <a href="{% url 'marketplace' %}">← Back to marketplace</a>
+    </p>
+
+</section>
+
+{% endblock %}

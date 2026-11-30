@@ -13,6 +13,9 @@ class Notification(models.Model):
         RSVP = "rsvp", "New RSVP"
         RIDE_CLAIMED = "ride_claimed", "Driver offered a ride"
         WAITLIST_PROMOTED = "waitlist_promoted", "Off the waitlist"
+        LISTING_CLAIMED = "listing_claimed", "Someone wants to buy your item"
+        LISTING_SOLD = "listing_sold", "Purchase confirmed"
+        LISTING_RELEASED = "listing_released", "Sale fell through"
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,

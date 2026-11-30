@@ -64,6 +64,7 @@
                 <nav class="profile-tabs" role="tablist">
                     <button type="button" class="tab is-active" data-tab="about" role="tab">About</button>
                     <button type="button" class="tab" data-tab="prefs" role="tab">Preferences</button>
+                    <button type="button" class="tab" data-tab="listings" role="tab">My listings</button>
                 </nav>
                 {% endif %}
             </div>
@@ -142,6 +143,47 @@
                         </span>
                     </div>
                 </div>
+            </div>
+            <!-- MY LISTINGS TAB -->
+            <div class="tab-panel" data-panel="listings">
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <h3>For sale</h3>
+                        <a href="{% url 'create_listing' %}" class="btn btn--primary btn--small">+ Sell an item</a>
+                    </div>
+                    <div class="listing-rows">
+                        {% for listing in my_listings %}
+                        <a href="{% url 'listing_detail' listing.id %}" class="listing-row">
+                            <span class="listing-row-title">{{ listing.title }}</span>
+                            <span class="listing-row-meta">
+                                {% if listing.is_free %}Free{% else %}${{ listing.price }}{% endif %}
+                                <span class="listing-status listing-status--{{ listing.status|lower }}">
+                                    {% if listing.status == "RESERVED" %}Buyer waiting{% else %}{{ listing.get_status_display }}{% endif %}
+                                </span>
+                            </span>
+                        </a>
+                        {% empty %}
+                        <p class="muted">You haven't listed anything yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if my_purchases %}
+                <div class="info-card">
+                    <h3>Buying</h3>
+                    <div class="listing-rows">
+                        {% for listing in my_purchases %}
+                        <a href="{% url 'listing_detail' listing.id %}" class="listing-row">
+                            <span class="listing-row-title">{{ listing.title }}</span>
+                            <span class="listing-row-meta">
+                                from {{ listing.seller.get_full_name|default:listing.seller.username }}
+                                <span class="listing-status listing-status--reserved">Pick up and pay</span>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
             </div>
             {% endif %}
 

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'profiles',
     'connections',
     'notifications',
+    'marketplace',
 ]
 
 MIDDLEWARE = [

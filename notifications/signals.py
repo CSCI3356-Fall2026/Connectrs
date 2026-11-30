@@ -16,6 +16,9 @@ from events.models import Event, Rsvp
 from .models import Notification
 from .utils import display_name, notify
 
+from django.contrib.auth import get_user_model
+from marketplace.models import Listing
+
 Kind = Notification.Kind
 
 
@@ -117,6 +120,58 @@ def rsvp_saved(sender, instance, created, **kwargs):
             link=link,
         )
 
+# ---------- Marketplace ----------
+
+@receiver(pre_save, sender=Listing)
+def remember_old_listing(sender, instance, **kwargs):
+    """Like remember_old_status, but also keeps the old buyer, since a
+    released listing has already had its buyer cleared by the time it saves."""
+    old = sender.objects.filter(pk=instance.pk).values("status", "buyer_id").first() if instance.pk else None
+    instance._old_status = old["status"] if old else None
+    instance._old_buyer_id = old["buyer_id"] if old else None
+
+
+@receiver(post_save, sender=Listing)
+def listing_saved(sender, instance, created, **kwargs):
+    listing = instance
+    old = getattr(listing, "_old_status", None)
+    if created or old == listing.status:
+        return
+    link = reverse("listing_detail", args=[listing.id])
+
+    # Someone clicked Buy: tell the seller
+    if listing.status == Listing.RESERVED:
+        notify(
+            listing.seller, Kind.LISTING_CLAIMED,
+            f"{display_name(listing.buyer)} wants to buy {listing.title}",
+            link=link, actor=listing.buyer,
+        )
+
+    # The seller confirmed the sale: tell the buyer
+    elif listing.status == Listing.SOLD and listing.buyer:
+        notify(
+            listing.buyer, Kind.LISTING_SOLD,
+            f"{display_name(listing.seller)} confirmed your purchase of {listing.title}",
+            link=link, actor=listing.seller,
+        )
+
+    # Back up for sale. The view says who did it (listing._changed_by), so the
+    # other person gets told: the buyer cancelled, or the seller released them.
+    elif listing.status == Listing.AVAILABLE and old == Listing.RESERVED:
+        old_buyer_id = getattr(listing, "_old_buyer_id", None)
+        changed_by = getattr(listing, "_changed_by", None)
+        if changed_by is not None and changed_by.id == old_buyer_id:
+            notify(
+                listing.seller, Kind.LISTING_RELEASED,
+                f"{display_name(changed_by)} cancelled their purchase of {listing.title}",
+                link=link, actor=changed_by,
+            )
+        elif old_buyer_id:
+            notify(
+                get_user_model().objects.get(pk=old_buyer_id), Kind.LISTING_RELEASED,
+                f"{display_name(listing.seller)} released {listing.title}. It's back on the marketplace",
+                link=link, actor=listing.seller,
+            )
 
 # ---------- Clean up when something is deleted ----------
 # If a request is cancelled or an RSVP is removed, the alert about it would point
@@ -146,6 +201,10 @@ def message_deleted(sender, instance, **kwargs):
             recipient_id=instance.recipient_id, actor_id=instance.sender_id, kind=Kind.MESSAGE,
         ).delete()
 
+@receiver(post_delete, sender=Listing)
+def listing_deleted(sender, instance, **kwargs):
+    # Alerts about a deleted listing would lead to a page that no longer exists
+    Notification.objects.filter(link=reverse("listing_detail", args=[instance.id])).delete()
 
 @receiver(post_delete, sender=Rsvp)
 def rsvp_deleted(sender, instance, **kwargs):

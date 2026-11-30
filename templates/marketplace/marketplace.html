@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <div class="events-page marketplace-page">
+
+        <!-- Header -->
+        <header class="page-header">
+
+            <div>
+                <h1>Marketplace</h1>
+
+                <p>
+                    Buy and sell textbooks, furniture, tickets and more
+                    with other Boston College students.
+                </p>
+            </div>
+
+            <a href="{% url 'create_listing' %}" class="btn btn--primary">
+                + Sell an Item
+            </a>
+
+        </header>
+
+
+        <!-- 1. Category tabs -->
+        <nav class="events-tabs" aria-label="Category">
+            {% for chip in category_chips %}
+                <a href="{{ chip.url }}" class="events-tab{% if chip.active %} active{% endif %}"
+                   {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>
+            {% endfor %}
+        </nav>
+
+        <!-- 2. Search -->
+        <section class="events-search">
+            <form method="GET" action="{% url 'marketplace' %}" class="search-form">
+                {% if category != "all" %}
+                    <input type="hidden" name="category" value="{{ category }}">
+                {% endif %}
+                <input type="search" name="q" value="{{ q }}"
+                       placeholder="Search items"
+                       aria-label="Search items">
+                <button type="submit" class="btn btn--primary">Search</button>
+            </form>
+        </section>
+
+        <!-- 3. Results header -->
+        <section class="results-bar" aria-live="polite">
+            <h2 class="results-title">{{ heading }}</h2>
+            <span class="results-count">{{ result_count }} result{{ result_count|pluralize }}</span>
+            {% if has_filters %}
+                <a href="{{ clear_filters_url }}" class="clear-link">Clear all</a>
+            {% endif %}
+        </section>
+
+
+        <!-- Listings -->
+        <section class="events-list">
+
+            {% for listing in listings %}
+
+                {% include "marketplace/_listing_card.html" %}
+
+            {% empty %}
+
+                <div class="no-events">
+
+                    <h2>No items found</h2>
+
+                    <p>
+                        {% if has_filters %}
+                            Nothing matches these filters. Try clearing them.
+                        {% else %}
+                            Be the first person to list something for sale.
+                        {% endif %}
+                    </p>
+
+                    {% if has_filters %}
+                        <a href="{{ clear_filters_url }}" class="btn btn--accent">Clear filters</a>
+                    {% else %}
+                        <a href="{% url 'create_listing' %}" class="btn btn--accent">Sell an Item</a>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+{% endblock %}
