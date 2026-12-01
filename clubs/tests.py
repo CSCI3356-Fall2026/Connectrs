@@ -1,3 +1,4 @@
+import io
 import os
 import shutil
 import tempfile
@@ -5,6 +6,7 @@ from datetime import time, timedelta
 from types import SimpleNamespace
 
 from allauth.core.exceptions import ImmediateHttpResponse
+from PIL import Image
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.contrib.messages.storage.fallback import FallbackStorage
@@ -706,3 +708,65 @@ class ClubListSearchTests(ClubTestMixin, TestCase):
         response = self.client.get(reverse("club_list"))
         self.assertContains(response, reverse("request_club"))
         self.assertContains(response, 'name="q"')
+
+
+def png(name="club.png"):
+    buffer = io.BytesIO()
+    Image.new("RGB", (10, 10), "white").save(buffer, "PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
+
+
+class ClubDetailsTests(ClubTestMixin, TestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.club = Club.objects.create(name="Chess Club", status=Club.ACTIVE)
+        self.club.managers.add(self.student)
+        self.member = User.objects.create_user("member", email="member@bc.edu", password="pw-123456")
+        ClubMembership.objects.create(club=self.club, user=self.member, status=ClubMembership.MEMBER)
+
+    def test_manager_saves_bio_and_photo(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("club_edit", args=[self.club.id]), {
+            "bio": "We play every Thursday.", "photo": png(),
+        })
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.bio, "We play every Thursday.")
+        self.assertTrue(self.club.photo)
+
+    def test_non_manager_cannot_edit(self):
+        self.client.force_login(self.member)
+        response = self.client.post(reverse("club_edit", args=[self.club.id]), {"bio": "Hacked"})
+        self.assertEqual(response.status_code, 403)
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.bio, "")
+
+    def test_bio_over_500_characters_rejected(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("club_edit", args=[self.club.id]), {"bio": "x" * 501})
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.bio, "")
+
+    def test_photo_requires_login(self):
+        self.club.photo = png().name
+        self.club.save()
+        response = self.client.get(reverse("club_photo", args=[self.club.id]))
+        self.assertEqual(response.status_code, 302)
+
+    def test_photo_404_when_none(self):
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("club_photo", args=[self.club.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_shows_bio_and_names_link_to_profiles(self):
+        Club.objects.filter(pk=self.club.pk).update(bio="Weekly games")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("club_detail", args=[self.club.id]))
+        self.assertContains(response, "Weekly games")
+        self.assertContains(response, reverse("student_profile", args=[self.student.id]))
+        self.assertContains(response, reverse("student_profile", args=[self.member.id]))
+
+    def test_list_names_link_to_profiles(self):
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("club_list"))
+        self.assertContains(response, reverse("student_profile", args=[self.student.id]))

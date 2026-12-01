@@ -1,0 +1,11 @@
+/* Links that look like plain text (club and profile names), with a hover state */
+.plain-link {
+  color: inherit;
+  text-decoration: none;
+}
+.plain-link:hover,
+.plain-link:focus-visible {
+  color: var(--color-brand-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -10,6 +10,14 @@
         <p class="form-intro">{{ message }}</p>
     {% endfor %}
 
+    {% if club.photo %}
+        <img class="club-photo" src="{% url 'club_photo' club.id %}" alt="Photo for {{ club.name }}">
+    {% endif %}
+
+    {% if club.bio %}
+        <p class="club-bio">{{ club.bio|linebreaksbr }}</p>
+    {% endif %}
+
     {% if club.status != "ACTIVE" %}
         <p class="form-intro">This club is waiting for admin approval. Members can't join until it's approved.</p>
         {% if is_requester %}
@@ -22,7 +30,7 @@
 
     <p>
         <strong>Ambassadors:</strong>
-        {% for manager in club.managers.all %}{{ manager.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+        {% for manager in club.managers.all %}<a class="plain-link" href="{% url 'student_profile' manager.id %}">{{ manager.username }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
     </p>
 
     <p>
@@ -31,7 +39,7 @@
 
     <p>
         <strong>Members:</strong>
-        {% for membership in members %}{{ membership.user.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+        {% for membership in members %}<a class="plain-link" href="{% url 'student_profile' membership.user.id %}">{{ membership.user.username }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
     </p>
 
     {% if club.status == "ACTIVE" %}
@@ -58,6 +66,14 @@
         <section class="club-tools card card--alt">
             <h2>Ambassador tools</h2>
 
+            <h3>Club details</h3>
+            <form method="POST" action="{% url 'club_edit' club.id %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <p>{{ details_form.bio.label_tag }}<br>{{ details_form.bio }}</p>
+                <p>{{ details_form.photo.label_tag }}<br>{{ details_form.photo }}</p>
+                <button type="submit" class="btn btn--primary btn--small">Save details</button>
+            </form>
+
             <h3>Ambassadors</h3>
             <form method="POST" action="{% url 'club_invite' club.id %}" class="inline-form">
                 {% csrf_token %}
@@ -79,7 +95,7 @@
             <h3>Join requests</h3>
             {% for membership in join_requests %}
                 <p>
-                    {{ membership.user.username }}
+                    <a class="plain-link" href="{% url 'student_profile' membership.user.id %}">{{ membership.user.username }}</a>
                     <form method="POST" action="{% url 'club_manage' club.id %}" class="inline-form">
                         {% csrf_token %}
                         <input type="hidden" name="membership_id" value="{{ membership.id }}">
@@ -94,7 +110,7 @@
             <h3>Members</h3>
             {% for membership in members %}
                 <p>
-                    {{ membership.user.username }}
+                    <a class="plain-link" href="{% url 'student_profile' membership.user.id %}">{{ membership.user.username }}</a>
                     <form method="POST" action="{% url 'club_manage' club.id %}" class="inline-form">
                         {% csrf_token %}
                         <input type="hidden" name="membership_id" value="{{ membership.id }}">

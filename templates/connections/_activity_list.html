@@ -4,7 +4,7 @@
             <li class="activity-item activity-item--{{ i.kind }} card card--hover" title="{{ i.kind_label }}">
                 <a href="{% url 'student_profile' i.person.id %}" class="conn-avatar conn-avatar--{{ i.person.color }}" aria-label="{{ i.person.name }}">{{ i.person.initials }}</a>
                 <p class="activity-text">
-                    <a href="{% url 'student_profile' i.person.id %}" class="activity-who">{{ i.person.name }}</a>
+                    <a href="{% url 'student_profile' i.person.id %}" class="activity-who plain-link">{{ i.person.name }}</a>
                     {{ i.verb }}
                     <a href="{{ i.url }}" class="activity-target">{{ i.target }}</a>
                     {% if i.extra %}<span class="activity-extra">{{ i.extra }}</span>{% endif %}

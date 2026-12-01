@@ -11,7 +11,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
-from .forms import ClubRequestForm
+from .forms import ClubDetailsForm, ClubRequestForm
 from .models import Club, ClubInvite, ClubMembership, ClubRequest
 
 
@@ -85,6 +85,7 @@ def club_detail(request, club_id):
         "my_status": memberships.filter(user=request.user).values_list("status", flat=True).first(),
         "members": memberships.filter(status=ClubMembership.MEMBER),
         "join_requests": memberships.filter(status=ClubMembership.REQUESTED) if is_manager else [],
+        "details_form": ClubDetailsForm(instance=club) if is_manager else None,
         "pending_invites": club.invites.select_related("invited_user") if is_manager else [],
         "ambassador_count": club.managers.count(),
         "is_requester": ClubRequest.objects.filter(
@@ -234,3 +235,31 @@ def club_step_down(request, club_id):
 
     messages.success(request, f"You stepped down as an ambassador of {club.name}.")
     return redirect("profile")
+
+
+@login_required
+@require_POST
+def club_edit(request, club_id):
+    club = get_object_or_404(Club, id=club_id)
+    if not club.managers.filter(pk=request.user.pk).exists():
+        raise PermissionDenied
+
+    form = ClubDetailsForm(request.POST, request.FILES, instance=club)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Club details saved.")
+    else:
+        messages.error(request, "Couldn't save: " + " ".join(
+            error for errors in form.errors.values() for error in errors
+        ))
+    return redirect("club_detail", club_id=club.id)
+
+
+@login_required
+def club_photo(request, club_id):
+    # Same visibility as the club page: pending clubs are only for their ambassadors
+    club = get_object_or_404(Club.objects.prefetch_related("managers"), id=club_id)
+    is_manager = club.managers.filter(pk=request.user.pk).exists()
+    if (club.status != Club.ACTIVE and not is_manager) or not club.photo:
+        raise Http404
+    return FileResponse(club.photo.open("rb"))

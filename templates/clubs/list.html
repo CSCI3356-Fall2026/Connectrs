@@ -48,9 +48,12 @@
 
         {% for row in rows %}
             <article class="event-card card card--alt card--hover">
-                <h2><a href="{% url 'club_detail' row.club.id %}">{{ row.club.name }}</a></h2>
+                {% if row.club.photo %}
+                    <img class="club-card-photo" src="{% url 'club_photo' row.club.id %}" alt="">
+                {% endif %}
+                <h2><a class="plain-link" href="{% url 'club_detail' row.club.id %}">{{ row.club.name }}</a></h2>
                 <p class="event-description">
-                    Ambassadors: {% for manager in row.club.managers.all %}{{ manager.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+                    Ambassadors: {% for manager in row.club.managers.all %}<a class="plain-link" href="{% url 'student_profile' manager.id %}">{{ manager.username }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
                 </p>
                 <p>
                     {{ row.club.member_count }} member{{ row.club.member_count|pluralize }}

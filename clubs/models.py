@@ -25,6 +25,11 @@ class Club(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=ACTIVE)
     join_policy = models.CharField(max_length=20, choices=JOIN_CHOICES, default=REQUEST)
 
+    # Shown on the club page. Only ambassadors can change these. The photo is
+    # private and only served to signed-in students.
+    bio = models.TextField(blank=True, default="")
+    photo = models.ImageField(upload_to="club_photos/", blank=True, null=True)
+
     # Ambassadors: the students who manage the club
     managers = models.ManyToManyField(
         settings.AUTH_USER_MODEL,

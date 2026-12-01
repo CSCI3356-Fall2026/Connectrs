@@ -632,6 +632,22 @@
     color: var(--color-text-primary);
 }
 
+.club-photo {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin: 0 0 16px;
+}
+
+.club-card-photo {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
 .club-request-link {
     margin: 0 0 24px;
     font-family: var(--font-body);

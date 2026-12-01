@@ -55,3 +55,21 @@ class ClubRequestForm(forms.ModelForm):
         if document.size > MAX_DOCUMENT_BYTES:
             raise forms.ValidationError("The file must be 5 MB or smaller.")
         return document
+
+
+class ClubDetailsForm(forms.ModelForm):
+
+    class Meta:
+        model = Club
+        fields = ["bio", "photo"]
+        labels = {"bio": "About the club (up to 500 characters)", "photo": "Club photo"}
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 4, "maxlength": 500}),
+            "photo": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+        }
+
+    def clean_bio(self):
+        bio = self.cleaned_data.get("bio", "").strip()
+        if len(bio) > 500:
+            raise forms.ValidationError("Keep the description to 500 characters or fewer.")
+        return bio
