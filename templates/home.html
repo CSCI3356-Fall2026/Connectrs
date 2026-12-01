@@ -9,7 +9,8 @@
   {% include "landing_modal.html" %}
 {% endif %}
 
-<!-- Hero -->
+<!-- Hero and stats: shown to visitors only -->
+{% if not user.is_authenticated %}
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
@@ -39,6 +40,7 @@
     <span>Verified BC students only</span>
   </div>
 </section>
+{% endif %}
 
 <!-- Personal dashboard + upcoming events -->
 <section class="coming-up">
@@ -67,6 +69,13 @@
             </li>
           {% endfor %}
         </ul>
+        <div class="home-activity">
+          <div class="home-activity-head">
+            <h3>What your connections are up to</h3>
+            <a href="{% url 'activity' %}" class="clear-link">See all</a>
+          </div>
+          {% include "connections/_activity_list.html" with items=activity %}
+        </div>
       </div>
     {% endif %}
 

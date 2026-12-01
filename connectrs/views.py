@@ -11,6 +11,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from connections.models import ConnectionRequest, Message
+from connections.views import feed_items
 from clubs.models import ClubInvite, ClubMembership
 from events.models import Event, Rsvp
 
@@ -52,6 +53,7 @@ def dashboard(me, today):
 
     return {
         "my_events": my_events,
+        "activity": feed_items(me, 5),
         "pending_requests": ConnectionRequest.objects.filter(
             to_user=me, status=ConnectionRequest.Status.PENDING
         ).count(),

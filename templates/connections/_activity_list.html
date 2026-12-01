@@ -1,0 +1,22 @@
+{% if items %}
+    <ul class="activity-list">
+        {% for i in items %}
+            <li class="activity-item activity-item--{{ i.kind }} card card--hover" title="{{ i.kind_label }}">
+                <a href="{% url 'student_profile' i.person.id %}" class="conn-avatar conn-avatar--{{ i.person.color }}" aria-label="{{ i.person.name }}">{{ i.person.initials }}</a>
+                <p class="activity-text">
+                    <a href="{% url 'student_profile' i.person.id %}" class="activity-who">{{ i.person.name }}</a>
+                    {{ i.verb }}
+                    <a href="{{ i.url }}" class="activity-target">{{ i.target }}</a>
+                    {% if i.extra %}<span class="activity-extra">{{ i.extra }}</span>{% endif %}
+                </p>
+                <span class="activity-when">{{ i.ago }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="activity-empty card">
+        <p><strong>Nothing here yet</strong></p>
+        <p>When your connections post events, RSVP, or list items, it shows up here.</p>
+        <a href="{% url 'connections' %}" class="btn btn--accent">Find people to connect with</a>
+    </div>
+{% endif %}

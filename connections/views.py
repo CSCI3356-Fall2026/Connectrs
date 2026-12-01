@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from .feed import build_feed
 from .models import ConnectionRequest, Message
 
 User = get_user_model()
@@ -17,6 +18,17 @@ Status = ConnectionRequest.Status
 
 TABS = [("all", "All"), ("received", "Received"), ("sent", "Sent"), ("accepted", "Accepted")]
 AVATAR_COLORS = ["brown", "clay", "mint", "sand"]
+
+
+def feed_items(me, limit):
+    """The activity feed, with each person shaped for the templates."""
+    items = build_feed(me, limit)
+    for item in items:
+        item["person"] = person(item["who"])
+        item["ago"] = day_label(item["when"])
+        item["kind_label"] = {"event": "New event", "going": "Going", "listing": "For sale"}.get(
+            item["kind"], "New connection")
+    return items
 
 
 def live_counts(user):
@@ -190,6 +202,17 @@ def sent_label(dt):
     if label in ("Today", "Yesterday") or label.endswith("ago"):
         label = label.lower()
     return f"Sent {label}"
+
+
+@login_required
+def activity(request):
+    """What your connections have been up to."""
+    tabs, unread_total = build_tabs(request.user, active=None)
+    return render(request, "connections/activity.html", {
+        "tabs": tabs,
+        "unread_count": unread_total,
+        "items": feed_items(request.user, 40),
+    })
 
 
 @login_required

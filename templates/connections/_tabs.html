@@ -5,6 +5,7 @@
                 {{ t.label }} <span class="conn-count">{{ t.count }}</span>
             </a>
         {% endfor %}
+        <a href="{% url 'activity' %}" class="conn-tab{% if activity_active %} is-active{% endif %}"{% if activity_active %} aria-current="page"{% endif %}>Activity</a>
         <a href="{% url 'inbox' %}" class="conn-tab{% if messages_active %} is-active{% endif %}"{% if messages_active %} aria-current="page"{% endif %}>
             Messages{% if unread_count %} <span class="conn-count conn-count--alert" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}
         </a>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="conn-page">
+
+    <header class="page-header">
+        <div>
+            <h1>Activity</h1>
+            <p>What the people you're connected with have been up to.</p>
+        </div>
+    </header>
+
+    <div class="conn-wrap">
+        {% include "connections/_tabs.html" with activity_active=True %}
+        {% include "connections/_activity_list.html" %}
+    </div>
+</div>
+{% endblock %}
