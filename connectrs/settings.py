@@ -51,6 +51,19 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 
+# Print real errors to the console (Render's Logs tab) even when DEBUG is off.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'loggers': {
+        'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+        'allauth': {'handlers': ['console'], 'level': 'DEBUG', 'propagate': False},
+    },
+}
+
 # Application definition
 
 INSTALLED_APPS = [
