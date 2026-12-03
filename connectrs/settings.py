@@ -213,6 +213,9 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+
 # Optional per-developer overrides. local_settings.py is git-ignored, so anything
 # here stays on your machine and never affects teammates or production.
 # Use it to work without Google OAuth locally (see local_settings.py.example).
