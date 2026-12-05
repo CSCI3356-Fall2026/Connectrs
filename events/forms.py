@@ -355,6 +355,39 @@ class EventForm(forms.ModelForm):
         event.tags.set(tags)
 
 
+class EventLogisticsForm(forms.ModelForm):
+    class Meta:
+        model = Event
+        fields = ["date", "time", "location", "origin", "destination"]
+        labels = {"origin": "Pickup point"}
+        widgets = {
+            "date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "time": forms.TimeInput(format="%H:%M:%S", attrs={"type": "time", "step": 1}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        event = self.instance
+        if event.event_type == Event.SOCIAL:
+            del self.fields["destination"]
+            if event.ride_setting != Event.RIDE_PROVIDED:
+                del self.fields["origin"]
+        else:
+            del self.fields["location"]
+        for field in self.fields.values():
+            field.required = True
+
+    def clean(self):
+        data = super().clean()
+        date, time = data.get("date"), data.get("time")
+        now = timezone.localtime()
+        if date and date < now.date():
+            self.add_error("date", "Pick today or a future date.")
+        elif date == now.date() and time and time < now.time().replace(second=0, microsecond=0):
+            self.add_error("time", "That time has already passed today.")
+        return data
+
+
 class RsvpForm(forms.Form):
 
     ACTIONS = [("join", "Join"), ("leave", "Leave")]
