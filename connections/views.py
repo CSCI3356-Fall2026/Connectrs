@@ -189,7 +189,7 @@ def connections(request):
             for r in sent
         ],
         "accepted": [
-            {"person": person(r.other_user(me)), "when": f"Connected {short_date(r.responded_at or r.created_at)}"}
+            {"id": r.id, "person": person(r.other_user(me)), "when": f"Connected {short_date(r.responded_at or r.created_at)}"}
             for r in accepted
         ],
         "suggestions": suggestions,
@@ -282,6 +282,9 @@ def respond(request, pk, action):
         req.status = Status.ACCEPTED if action == "accept" else Status.DECLINED
         req.responded_at = now
         req.save()
+    elif action == "remove":
+        connection = get_object_or_404(request_lists(me)["accepted"], pk=pk)
+        connection.delete()
     elif action == "cancel":
         # Only the person who sent the request can cancel it
         req = get_object_or_404(ConnectionRequest, pk=pk, from_user=me, status=Status.PENDING)

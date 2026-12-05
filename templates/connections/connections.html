@@ -105,6 +105,11 @@
                                 Message
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>
                             </a>
+                            <form method="post" action="{% url 'connection_respond' row.id 'remove' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn--outline btn--small">Remove connection</button>
+                            </form>
                         </div>
                     </li>
                     {% endfor %}
