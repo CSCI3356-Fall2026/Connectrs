@@ -9,11 +9,14 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from connections.models import ConnectionRequest
 
-from .forms import EventForm, RsvpForm
+from notifications.models import Notification
+from notifications.utils import notify
+
+from .forms import EventForm, EventLogisticsForm, RsvpForm
 from .models import Event, Payment, Rsvp, Tag
 from .payments import can_mark, payers_for, payment_context
 
@@ -294,6 +297,27 @@ def create_event(request):
         "events/create_event.html",
         {"form": form}
     )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def edit_event(request, event_id):
+    events = Event.objects.filter(creator=request.user)
+    if request.method == "POST":
+        events = events.select_for_update()
+    event = get_object_or_404(events, pk=event_id)
+    form = EventLogisticsForm(request.POST if request.method == "POST" else None, instance=event)
+    if request.method == "POST" and form.is_valid():
+        if form.has_changed():
+            event.save(update_fields=form.changed_data)
+            labels = ", ".join(str(form[name].label).lower() for name in form.changed_data)
+            link = reverse("event_detail", args=[event.pk])
+            for rsvp in event.rsvps.select_related("user"):
+                notify(rsvp.user, Notification.Kind.EVENT_UPDATED,
+                       f"{event.title}: updated {labels}.", link=link, actor=request.user)
+        return redirect("event_detail", event_id=event.pk)
+    return render(request, "events/edit_event.html", {"event": event, "form": form})
 
 
 def event_detail(request, event_id):

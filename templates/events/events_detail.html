@@ -7,6 +7,9 @@
 <section class="event-detail card">
 
     <h1>{{ event.title }}</h1>
+    {% if user.id == event.creator_id %}
+        <a href="{% url 'edit_event' event.pk %}" class="btn btn--outline">Edit event details</a>
+    {% endif %}
 
     <p>
         {{ event.description }}

@@ -10,6 +10,7 @@ class Notification(models.Model):
         CONNECTION_REQUEST = "connection_request", "Connection request"
         CONNECTION_ACCEPTED = "connection_accepted", "Connection accepted"
         MESSAGE = "message", "New message"
+        EVENT_UPDATED = "event_updated", "Event details changed"
         RSVP = "rsvp", "New RSVP"
         RIDE_CLAIMED = "ride_claimed", "Driver offered a ride"
         WAITLIST_PROMOTED = "waitlist_promoted", "Off the waitlist"
