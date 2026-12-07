@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from profiles.models import Profile
 from profiles.forms import ProfileForm
+from profiles.google_photo import import_google_photo
 from django.http import FileResponse, Http404
 from django.db import transaction
 from datetime import timedelta
@@ -17,7 +18,6 @@ from events.models import Event, Rsvp
 
 from marketplace.models import Listing
 
-# can be replaced with database later
 RIDE_TYPES = [Event.REQUEST, Event.RIDESHARE]
 
 
@@ -33,10 +33,16 @@ def popular_routes(today, limit=4):
     )
 
 
-def dashboard(me, today):
+def upcoming_q(now):
+    """Events that haven't started yet. Ones earlier today have already happened."""
+    return Q(date__gt=now.date()) | Q(date=now.date(), time__gte=now.time())
+
+
+def dashboard(me, now):
     """The signed-in student's own corner of the home page."""
     my_events = list(
-        Event.objects.filter(Q(creator=me) | Q(rsvps__user=me), date__gte=today)
+        Event.objects.filter(Q(creator=me) | Q(rsvps__user=me))
+        .filter(upcoming_q(now))
         .distinct()
         .order_by("date", "time")[:3]
     )
@@ -67,8 +73,7 @@ def home(request):
 
     now = timezone.localtime()
     today = now.date()
-    # Events earlier today have already happened
-    upcoming = Event.objects.filter(Q(date__gt=today) | Q(date=today, time__gte=now.time()))
+    upcoming = Event.objects.filter(upcoming_q(now))
 
     context = {
         "steps": STEPS,
@@ -89,7 +94,7 @@ def home(request):
         ),
     }
     if request.user.is_authenticated:
-        context.update(dashboard(request.user, today))
+        context.update(dashboard(request.user, now))
 
     return render(request, "home.html", context)
 
@@ -105,11 +110,11 @@ FAQS = [
     {"q": "Who can use Connectrs?",
      "a": "<strong>Only</strong> current Boston College students with a verified @bc.edu email."},
     {"q": "How do payments work?",
-     "a": "Riders split the cost of the trip with the people they share the ride with."},
+     "a": "Each ride shows the price per person. Tap <strong>Pay with Venmo</strong> or <strong>Pay with Cash App</strong> on the ride's page to pay the driver, or the student who booked the Uber, then mark your share as paid."},
     {"q": "How are students verified?",
      "a": "Every account must be confirmed with a @bc.edu email address before it can post or join a ride."},
     {"q": "What if plans change?",
-     "a": "Update or cancel your ride from your profile so your match can adjust."},
+     "a": "Edit or delete your event from its page, or cancel your RSVP. Everyone going gets a notification when the details change."},
     {"q": "Can I choose who rides with me?",
      "a": "Yes. You can review the students who are going your way before you confirm."},
 ]
@@ -131,6 +136,9 @@ def profile(request):
             student_profile.photo = ''
         student_profile.save()
         form.save_tags(student_profile)
+        # First setup with no photo uploaded: use the student's Google picture
+        if first_setup and not student_profile.photo:
+            import_google_photo(student_profile)
         if old_photo and old_photo != student_profile.photo.name:
             transaction.on_commit(lambda: student_profile.photo.storage.delete(old_photo))
         return redirect('home' if first_setup else 'profile')

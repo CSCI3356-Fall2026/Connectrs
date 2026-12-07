@@ -50,7 +50,8 @@ def person(user):
     if profile:
         details.append(f"Class of {profile.class_year}")
         if profile.major:
-            details.append(profile.major)
+            majors = profile.major + (f" & {profile.second_major}" if profile.second_major else "")
+            details.append(majors)
 
     return {
         "id": user.id,

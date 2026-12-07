@@ -35,9 +35,9 @@
 <!-- Stats bar -->
 <section class="stats-bar">
   <div class="stats-inner">
-    <span>XX trips a day</span>
-    <span>XX% cheaper than riding alone</span>
-    <span>Verified BC students only</span>
+    <span>{{ stats.rides_this_week }} ride{{ stats.rides_this_week|pluralize }} this week</span>
+    <span>{{ stats.upcoming_events }} upcoming event{{ stats.upcoming_events|pluralize }}</span>
+    <span>{{ stats.students }} verified student{{ stats.students|pluralize }}</span>
   </div>
 </section>
 {% endif %}
@@ -117,7 +117,7 @@
 </section>
 
 <!-- Popular routes -->
-<section class="routes">
+<section class="routes" id="routes">
   <div class="routes-inner">
     <div class="routes-intro">
       <h2>Popular Routes</h2>
@@ -151,7 +151,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="faq">
+<section class="faq" id="faq">
   <div class="faq-inner">
     <div class="faq-intro">
       <h2>Commonly asked questions</h2>

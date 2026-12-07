@@ -35,6 +35,10 @@ def listing_data(**overrides):
     return data
 
 
+def photo_file():
+    return {"photo": SimpleUploadedFile("lamp.png", PNG_BYTES, content_type="image/png")}
+
+
 def make_listing(seller, **overrides):
     fields = {"title": "Desk lamp", "description": "d", "price": Decimal("15.00")}
     fields.update(overrides)
@@ -44,12 +48,12 @@ def make_listing(seller, **overrides):
 class ListingFormTests(TestCase):
 
     def test_price_accepts_dollar_signs_and_commas(self):
-        form = ListingForm(data=listing_data(price="$1,200.50"))
+        form = ListingForm(data=listing_data(price="$1,200.50"), files=photo_file())
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["price"], Decimal("1200.50"))
 
     def test_zero_is_free(self):
-        form = ListingForm(data=listing_data(price="0"))
+        form = ListingForm(data=listing_data(price="0"), files=photo_file())
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_bad_prices_rejected(self):
@@ -58,6 +62,15 @@ class ListingFormTests(TestCase):
 
     def test_blank_title_rejected(self):
         self.assertFalse(ListingForm(data=listing_data(title="   ")).is_valid())
+
+    def test_photo_required(self):
+        form = ListingForm(data=listing_data())
+        self.assertFalse(form.is_valid())
+        self.assertIn("photo", form.errors)
+
+    def test_existing_photo_counts_when_editing(self):
+        listing = Listing(title="Lamp", description="d", price=Decimal("5"), photo="listing_photos/lamp.png")
+        self.assertTrue(ListingForm(data=listing_data(), instance=listing).is_valid())
 
     def test_fake_image_rejected(self):
         fake = SimpleUploadedFile("lamp.png", b"not an image")
@@ -105,20 +118,30 @@ class MarketplacePageTests(TestCase):
 class SellingTests(TestCase):
 
     def setUp(self):
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media)
+        override = override_settings(MEDIA_ROOT=media)
+        override.enable()
+        self.addCleanup(override.disable)
         self.seller = make_user("seller")
         self.other = make_user("other")
         self.client.force_login(self.seller)
 
     def test_create_listing(self):
-        response = self.client.post(reverse("create_listing"), listing_data(price="$20"))
+        response = self.client.post(reverse("create_listing"), {**listing_data(price="$20"), **photo_file()})
         listing = Listing.objects.get()
         self.assertRedirects(response, reverse("listing_detail", args=[listing.id]))
         self.assertEqual(listing.seller, self.seller)
         self.assertEqual(listing.price, Decimal("20.00"))
         self.assertEqual(listing.status, Listing.AVAILABLE)
 
+    def test_create_listing_without_photo_is_rejected(self):
+        response = self.client.post(reverse("create_listing"), listing_data())
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Listing.objects.exists())
+
     def test_edit_own_listing(self):
-        listing = make_listing(self.seller)
+        listing = make_listing(self.seller, photo="listing_photos/lamp.png")
         self.client.post(reverse("edit_listing", args=[listing.id]), listing_data(title="Better lamp"))
         listing.refresh_from_db()
         self.assertEqual(listing.title, "Better lamp")

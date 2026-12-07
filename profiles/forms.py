@@ -71,12 +71,11 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        # second_major is kept on the model but no longer edited: the one Major
-        # field now holds everything (e.g. "Computer Science & Economics").
-        fields = ['class_year', 'major', 'bio', 'photo', 'venmo_username', 'cashapp_tag',
+        fields = ['class_year', 'major', 'second_major', 'bio', 'photo', 'venmo_username', 'cashapp_tag',
                   'conversation_level', 'push_notifications', 'luggage_space_required']
         labels = {'venmo_username': 'Venmo username', 'cashapp_tag': 'Cash App $cashtag',
                   'class_year': 'Class year', 'major': 'Major',
+                  'second_major': 'Second major (optional)',
                   'bio': 'About me (optional, up to 500 characters)', 'photo': 'Photo (optional)',
                   'conversation_level': 'Conversation level',
                   'push_notifications': 'Push notifications',
@@ -84,12 +83,14 @@ class ProfileForm(forms.ModelForm):
         help_texts = {
             'venmo_username': 'Optional. Riders on your rides use this to pay you.',
             'cashapp_tag': 'Optional. Your $cashtag, without the $.',
-            'major': 'List one or more, e.g. “Computer Science & Economics”.',
+            'major': 'Your primary major.',
+            'second_major': 'Only if you have a double major.',
             'push_notifications': 'Receive real-time ride updates, confirmations, and chat alerts.',
             'luggage_space_required': 'Show driver offerings with sufficient trunk space by default.',
         }
         widgets = {
-            'major': forms.TextInput(attrs={'placeholder': 'Computer Science & Economics'}),
+            'major': forms.TextInput(attrs={'placeholder': 'Computer Science'}),
+            'second_major': forms.TextInput(attrs={'placeholder': 'Economics'}),
             'venmo_username': forms.TextInput(attrs={'placeholder': 'your-venmo-name'}),
             'cashapp_tag': forms.TextInput(attrs={'placeholder': 'yourcashtag'}),
             'bio': forms.Textarea(attrs={'rows': 4}),
@@ -133,6 +134,13 @@ class ProfileForm(forms.ModelForm):
             raise forms.ValidationError(
                 'Use 2 to 20 letters, numbers or underscores, starting with a letter.')
         return tag
+
+    def clean_second_major(self):
+        second = self.cleaned_data.get('second_major', '').strip()
+        first = (self.cleaned_data.get('major') or '').strip()
+        if second and second.lower() == first.lower():
+            raise forms.ValidationError('Your second major should be different from your first.')
+        return second
 
     def clean_conversation_level(self):
         # The slider sends 1-5; a blank (never touched) comes through as 0/None.

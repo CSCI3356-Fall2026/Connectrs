@@ -25,7 +25,7 @@
                             <span class="hero-badge">BC ⚡</span>
                         </h1>
                         {% if student_profile %}
-                        <p class="hero-tagline">{{ student_profile.major }}</p>
+                        <p class="hero-tagline">{{ student_profile.major }}{% if student_profile.second_major %} · {{ student_profile.second_major }}{% endif %}</p>
                         <p class="hero-tagline muted">Class of {{ student_profile.class_year }}</p>
                         {% else %}
                         <p class="hero-tagline muted">Your profile isn’t set up yet.</p>
@@ -271,6 +271,9 @@
                             <span>Remove current photo</span>
                         </label>
                         {% endif %}
+                        {% if not student_profile %}
+                        <span class="field-help">Skip this and we'll use your Google profile picture.</span>
+                        {% endif %}
                         {{ form.photo.errors }}
                     </div>
                 </div>
@@ -286,6 +289,12 @@
                         {{ form.major }}
                         <span class="field-help">{{ form.major.help_text }}</span>
                         {{ form.major.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.second_major.id_for_label }}">{{ form.second_major.label }}</label>
+                        {{ form.second_major }}
+                        <span class="field-help">{{ form.second_major.help_text }}</span>
+                        {{ form.second_major.errors }}
                     </div>
                 </div>
 

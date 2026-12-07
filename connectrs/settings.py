@@ -199,7 +199,9 @@ SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_ADAPTER = 'connectrs.adapters.BCOnlyAdapter'
 
 # Uploaded club documents. Kept outside static/ so the site never serves them.
-MEDIA_ROOT = BASE_DIR / 'private_media'
+# On Render, attach a persistent disk and set DJANGO_MEDIA_ROOT to its mount path
+# (for example /var/data/media). Otherwise uploads are lost on every deploy.
+MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'private_media'))
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {

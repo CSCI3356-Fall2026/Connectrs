@@ -32,7 +32,7 @@ class ListingForm(forms.ModelForm):
 
         help_texts = {
             "description": "Size, edition, pickup spot, anything a buyer should know.",
-            "photo": "Optional. JPG, PNG, GIF, or WebP, 5 MB max.",
+            "photo": "Required. JPG, PNG, GIF, or WebP, 5 MB max.",
         }
 
         widgets = {
@@ -43,6 +43,9 @@ class ListingForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Every listing needs at least one photo. When editing, the current photo counts.
+        self.fields["photo"].required = True
+        self.fields["photo"].error_messages["required"] = "Add a photo of the item."
         # Show "25.00", not "Decimal('25.00')", when editing
         if self.instance.pk and not self.is_bound:
             self.initial["price"] = f"{self.instance.price:.2f}"
