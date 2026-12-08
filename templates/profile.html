@@ -57,7 +57,6 @@
                             {% csrf_token %}
                             <button type="submit" class="btn-ghost">Log out</button>
                         </form>
-                        <a class="muted" href="{% url 'blocked_list' %}">Blocked people</a>
                     </div>
                 </div>
 
@@ -143,6 +142,15 @@
                             {% if student_profile.luggage_space_required %}On{% else %}Off{% endif %}
                         </span>
                     </div>
+
+                    <div class="info-card info-card-row pref-wide">
+                        <div>
+                            <h3>Blocked people</h3>
+                            <p class="muted">Students you've blocked can't see your profile, events or listings.</p>
+                        </div>
+                        <a href="{% url 'blocked_list' %}" class="btn-ghost">Manage</a>
+                    </div>
+
                 </div>
             </div>
             <!-- MY LISTINGS TAB -->

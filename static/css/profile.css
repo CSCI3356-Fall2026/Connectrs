@@ -156,6 +156,7 @@
 .tab-panel { display: none; }
 .tab-panel.is-active { display: grid; gap: 16px; }
 .profile-page:not(.js-enhanced) .tab-panel { display: grid; gap: 16px; }
+.tab-panel { margin-bottom: 20px; }
 
 .info-card {
   background: var(--color-card);
@@ -608,6 +609,10 @@
 }
 
 /* ---------- Blocked people and report form (safety app) ---------- */
+
+.pref-wide { grid-column: 1 / -1; }
+.pref-wide .btn-ghost { text-decoration: none; white-space: nowrap; }
+
 .blocked-row {
   display: flex;
   justify-content: space-between;
