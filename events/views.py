@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from connections.models import ConnectionRequest
+from safety.models import Block
 
 from notifications.models import Notification
 from notifications.utils import notify
@@ -147,6 +148,7 @@ def events(request):
             | Q(destination__icontains=q)
             | Q(tags__name__icontains=q)
         )
+    qs = qs.exclude(creator_id__in=Block.hidden_ids(request.user))
     results = list(qs.distinct().order_by("date", "time"))
 
     # Current filters, so each control keeps the others
@@ -326,6 +328,8 @@ def event_detail(request, event_id):
         _with_counts(Event.objects.select_related("club").prefetch_related("tags", "rsvps__user")),
         id=event_id,
     )
+    if event.creator_id in Block.hidden_ids(request.user):
+        raise Http404
 
     rsvps = list(event.rsvps.select_related("user").order_by("created_at", "id"))
     my_rsvp = None
@@ -443,6 +447,8 @@ def event_rsvp(request, event_id):
     with transaction.atomic():
         # Lock the event row so two people can't take the last spot at once
         event = get_object_or_404(Event.objects.select_for_update(), id=event_id)
+        if Block.exists_between(request.user, event.creator_id):
+            raise Http404
         rsvp = Rsvp.objects.filter(event=event, user=request.user).first()
 
         if form.cleaned_data["action"] == "leave":

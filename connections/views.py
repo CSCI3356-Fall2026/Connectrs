@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 from notifications.utils import mark_messages_seen
 
 from events.models import Event, EventMessage, Rsvp
+from safety.models import Block
 from .feed import build_feed
 from .models import ConnectionRequest, Message
 
@@ -182,6 +183,7 @@ def connections(request):
         linked = {me.id}
         for a, b in ConnectionRequest.objects.filter(Q(from_user=me) | Q(to_user=me)).values_list("from_user_id", "to_user_id"):
             linked.update((a, b))
+        linked |= Block.hidden_ids(me)
         people = User.objects.filter(is_active=True).exclude(id__in=linked).select_related("profile")
         if q:
             people = people.filter(search_filter("", q))
@@ -268,7 +270,7 @@ def thread_poll(request, user_id):
 def send_request(request, user_id):
     me = request.user
     other = get_object_or_404(User, pk=user_id, is_active=True)
-    if other == me:
+    if other == me or Block.exists_between(me, other):
         raise Http404
 
     existing = ConnectionRequest.between(me, other).first()

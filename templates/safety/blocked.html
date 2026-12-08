@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-page">
+    <a class="profile-back" href="{% url 'profile' %}">← Back to your profile</a>
+
+    {% for message in messages %}
+        <p class="form-intro">{{ message }}</p>
+    {% endfor %}
+
+    <section class="info-card">
+        <h2>Blocked people</h2>
+        <p class="muted">People you block can't see your profile, events or listings, and can't connect with or message you. They aren't told.</p>
+
+        {% for item in blocked %}
+        <div class="blocked-row">
+            <span><strong>{{ item.person.name }}</strong>{% if item.person.details %} <span class="muted">· {{ item.person.details }}</span>{% endif %}</span>
+            <form method="post" action="{% url 'unblock_user' item.person.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn-ghost">Unblock</button>
+            </form>
+        </div>
+        {% empty %}
+        <p class="muted">You haven't blocked anyone.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}
