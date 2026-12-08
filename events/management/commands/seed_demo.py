@@ -20,7 +20,7 @@ from django.utils import timezone
 
 from clubs.models import Club, ClubMembership, ClubRequest
 from connections.models import ConnectionRequest, Message
-from events.models import Event, Rsvp, Tag
+from events.models import Event, EventMessage, Rsvp, Tag
 from profiles.models import Interest, Profile
 
 from marketplace.models import Listing
@@ -178,12 +178,19 @@ class Command(BaseCommand):
               rsvps=[("morgan", G, 3), ("alex", G, 0), ("jordan", G, 0)])
 
         # Full, with a waitlist, so you can see what happens when someone leaves
-        event("sam", club=clubs["chess"], title="Blitz chess tournament",
+        chess_event = event("sam", club=clubs["chess"], title="Blitz chess tournament",
               description="Five-minute games, Swiss format. Only a few boards available.",
               event_type=Event.SOCIAL, date=day(5), time=time(18, 30),
               location="Stokes Hall S195", ride_setting=Event.NO_RIDES, capacity=3,
               tags=["club", "free"],
               rsvps=[("alex", G, 0), ("priya", G, 0), ("morgan", G, 0), ("jordan", W, 0)])
+
+        for username, body in [
+            ("sam", "See you in Stokes S195! Boards and clocks are ready."),
+            ("alex", "Do we need to bring anything for the first round?"),
+            ("priya", "I have a spare board. I'll bring it along."),
+        ]:
+            EventMessage.objects.create(event=chess_event, author=u[username], body=body)
 
         event("morgan", title="Trader Joe's grocery run",
               description="Heading to the Coolidge Corner Trader Joe's. I'm driving, gas money appreciated.",

@@ -1,7 +1,9 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 
 urlpatterns = [
+    path("<int:event_id>/chat/", RedirectView.as_view(pattern_name="event_chat")),
     path("", views.events, name="events"),
     path("version/", views.events_version, name="events_version"),
     path("create/", views.create_event, name="create_event"),

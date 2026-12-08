@@ -2,7 +2,8 @@ from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
+from django.core.paginator import Paginator
+from django.db.models import Count, Q, OuterRef, Subquery
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_POST
 
 from notifications.utils import mark_messages_seen
 
+from events.models import Event, EventMessage, Rsvp
 from .feed import build_feed
 from .models import ConnectionRequest, Message
 
@@ -301,9 +303,41 @@ def respond(request, pk, action):
 
 # ---------- Messages page ----------
 
+def event_conversations(user):
+    going = Rsvp.objects.filter(user=user, status=Rsvp.GOING).values("event_id")
+    return Event.objects.filter(Q(creator=user) | Q(pk__in=going))
+
+
+def event_bubble(message, user):
+    author = message.author.get_full_name() or message.author.username
+    return {
+        "id": message.pk, "body": message.body, "mine": message.author_id == user.pk,
+        "time": f"{author} · {clock(message.created_at)}",
+    }
+
+
 @login_required
-def inbox(request, user_id=None):
+def event_thread_poll(request, event_id):
+    event = get_object_or_404(event_conversations(request.user), pk=event_id)
+    try:
+        after = int(request.GET.get("after", 0))
+    except ValueError:
+        after = 0
+    recent = event.chat_messages.filter(pk__gt=after).select_related("author").order_by("pk")[:100]
+    return JsonResponse({"messages": [event_bubble(m, request.user) for m in recent]})
+
+
+@login_required
+def inbox(request, user_id=None, event_id=None):
     me = request.user
+
+    eligible = event_conversations(me)
+    event = get_object_or_404(eligible, pk=event_id) if event_id is not None else None
+    if event and request.method == "POST":
+        body = request.POST.get("body", "").strip()
+        if body and len(body) <= 2000:
+            EventMessage.objects.create(event=event, author=me, body=body)
+            return redirect("event_chat", event_id=event.pk)
 
     active_user = None
     if user_id is not None:
@@ -359,7 +393,22 @@ def inbox(request, user_id=None):
             })
             previous_day = this_day
 
+    history_page = None
+    if event:
+        pages = Paginator(event.chat_messages.select_related("author").order_by("pk"), 40)
+        history_page = pages.get_page(request.GET.get("page", pages.num_pages))
+        thread = [event_bubble(m, me) for m in history_page]
+    latest = EventMessage.objects.filter(event_id=OuterRef("pk")).order_by("-pk")
+    event_chats = eligible.annotate(
+        last_body=Subquery(latest.values("body")[:1]),
+        last_post=Subquery(latest.values("created_at")[:1]),
+    ).order_by("-last_post", "-date", "title")
+
     return render(request, "connections/messages.html", {
+        "event_chats": event_chats,
+        "event": event,
+        "history_page": history_page,
+        "invalid_event_message": bool(event and request.method == "POST"),
         "tabs": tabs,
         "unread_count": unread_total,
         "conversations": conversations,

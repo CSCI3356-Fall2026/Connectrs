@@ -217,3 +217,10 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.payer} paid for {self.event}"
+
+
+class EventMessage(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="chat_messages")
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)

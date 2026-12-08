@@ -14,9 +14,23 @@
 
         {% include "connections/_tabs.html" with messages_active=True %}
 
-        <div class="dm card card--surface{% if active %} dm--open{% endif %}">
+        <div class="dm card card--surface{% if active or event %} dm--open{% endif %}">
 
             <aside class="dm-list" aria-label="Conversations">
+                {% if event_chats %}
+                    <h2 class="dm-list-heading">Event chats</h2>
+                    {% for e in event_chats %}
+                        <a href="{% url 'event_chat' e.pk %}" class="dm-convo{% if event.pk == e.pk %} is-active{% endif %}"
+                           {% if event.pk == e.pk %}aria-current="page"{% endif %}>
+                            <span class="conn-avatar conn-avatar--mint" aria-hidden="true">#</span>
+                            <span class="dm-convo-text">
+                                <span class="conn-name">{{ e.title }}</span>
+                                <span class="dm-preview">{{ e.last_body|default:"Start the event conversation"|truncatechars:70 }}</span>
+                            </span>
+                        </a>
+                    {% endfor %}
+                    <h2 class="dm-list-heading">Direct messages</h2>
+                {% endif %}
                 {% for c in conversations %}
                     <a href="{% url 'thread' c.person.id %}"
                        class="dm-convo{% if active and c.person.id == active.id %} is-active{% endif %}{% if c.unread %} is-unread{% endif %}"
@@ -35,22 +49,27 @@
                     </a>
                 {% empty %}
                     <p class="dm-list-empty">
-                        No conversations yet. Accept a request on
+                        No direct conversations yet. Accept a request on
                         <a href="{% url 'connections' %}">Connections</a> to start one.
                     </p>
                 {% endfor %}
             </aside>
 
             <section class="dm-thread" aria-label="{% if active %}Conversation with {{ active.name }}{% else %}Conversation{% endif %}">
-                {% if active %}
+                {% if active or event %}
                     <header class="dm-thread-head">
                         <a href="{% url 'inbox' %}" class="dm-back" aria-label="Back to conversations">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                         </a>
-                        {% include "connections/_person.html" with p=active %}
+                        {% if event %}
+                            <a class="conn-name" href="{% url 'event_detail' event.pk %}">{{ event.title }}</a>
+                        {% else %}
+                            {% include "connections/_person.html" with p=active %}
+                        {% endif %}
                     </header>
 
-                    <div class="dm-messages" id="dm-messages" data-poll-url="{% url 'thread_poll' active.id %}" data-last="{{ last_id }}">
+                    <div class="dm-messages" id="dm-messages" {% if event %}{% if not history_page.has_next %}data-poll-url="{% url 'event_thread_poll' event.pk %}"{% endif %}{% else %}data-poll-url="{% url 'thread_poll' active.id %}"{% endif %} data-last="{{ last_id }}">
+                        {% if history_page.has_previous %}<a href="?page={{ history_page.previous_page_number }}">Older messages</a>{% endif %}
                         {% for m in thread %}
                             {% if m.day %}<p class="dm-day">{{ m.day }}</p>{% endif %}
                             <div class="dm-msg{% if m.mine %} is-mine{% endif %}">
@@ -58,14 +77,16 @@
                                 <span class="dm-stamp">{{ m.time }}</span>
                             </div>
                         {% empty %}
-                            <p class="dm-start">You and {{ active.first }} are connected. Send the first message.</p>
+                            <p class="dm-start">{% if event %}Chat with the host and confirmed attendees.{% else %}You and {{ active.first }} are connected.{% endif %} Send the first message.</p>
                         {% endfor %}
+                        {% if history_page.has_next %}<a href="?page={{ history_page.next_page_number }}">Newer messages</a>{% endif %}
                     </div>
 
+                    {% if invalid_event_message %}<p role="alert">Enter a message between 1 and 2000 characters.</p>{% endif %}
                     <form method="post" class="dm-compose">
                         {% csrf_token %}
-                        <label for="dm-body" class="conn-sr-only">Message {{ active.name }}</label>
-                        <textarea id="dm-body" name="body" rows="1" maxlength="2000" placeholder="Message {{ active.first }}" required></textarea>
+                        <label for="dm-body" class="conn-sr-only">Message {% if event %}{{ event.title }}{% else %}{{ active.name }}{% endif %}</label>
+                        <textarea id="dm-body" name="body" rows="1" maxlength="2000" placeholder="Message {% if event %}the group{% else %}{{ active.first }}{% endif %}" required>{% if invalid_event_message %}{{ request.POST.body }}{% endif %}</textarea>
                         <button type="submit" class="btn btn--primary">Send</button>
                     </form>
                 {% else %}
