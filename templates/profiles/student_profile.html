@@ -4,6 +4,10 @@
 <div class="profile-page">
     <a class="profile-back" href="{% url 'events' %}">Back to events</a>
 
+    {% for message in messages %}
+        <p class="form-intro">{{ message }}</p>
+    {% endfor %}
+
     <section class="hero-card" aria-label="Student profile">
         <div class="hero-banner"></div>
         <div class="hero-row">
@@ -26,6 +30,13 @@
             <div class="hero-actions">
                 {% if student.id == user.id %}
                 <a href="{% url 'profile' %}">{% if student_profile %}Edit your profile{% else %}Set up your profile{% endif %}</a>
+                {% elif i_blocked %}
+                <form method="post" action="{% url 'unblock_user' student.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <span class="muted">You blocked this student.</span>
+                    <button type="submit" class="btn-ghost">Unblock</button>
+                </form>
                 {% elif connection.status == "accepted" %}
                 <a class="btn btn-primary" href="{% url 'thread' student.id %}">Message</a>
                 {% elif connection.status == "pending" %}
@@ -48,6 +59,18 @@
                     <input type="hidden" name="next" value="{{ request.path }}">
                     <button type="submit" class="btn-primary">Connect</button>
                 </form>
+                {% endif %}
+                {% if student.id != user.id %}
+                <div class="hero-safety">
+                    {% if not i_blocked %}
+                    <form method="post" action="{% url 'block_user' student.id %}"
+                          onsubmit="return confirm('Block this student? They won\'t be able to see your profile, events or listings, or message you.');">
+                        {% csrf_token %}
+                        <button type="submit">Block</button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'report_user' student.id %}">Report</a>
+                </div>
                 {% endif %}
             </div>
         </div>

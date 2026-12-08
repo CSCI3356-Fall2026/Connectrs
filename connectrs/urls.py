@@ -32,4 +32,5 @@ urlpatterns = [
     path("community/", include("connections.urls")),
     path("notifications/", include("notifications.urls")),
     path("marketplace/", include("marketplace.urls")),
+    path("safety/", include("safety.urls")),
 ]

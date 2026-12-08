@@ -18,6 +18,8 @@ from events.models import Event, Rsvp
 
 from marketplace.models import Listing
 
+from safety.models import Block
+
 RIDE_TYPES = [Event.REQUEST, Event.RIDESHARE]
 
 
@@ -88,7 +90,8 @@ def home(request):
         },
         "routes": popular_routes(today),
         "soon": (
-            upcoming.select_related("club")
+            upcoming.exclude(creator_id__in=Block.hidden_ids(request.user))
+            .select_related("club")
             .annotate(going=Count("rsvps", filter=Q(rsvps__status=Rsvp.GOING)))
             .order_by("date", "time")[:4]
         ),

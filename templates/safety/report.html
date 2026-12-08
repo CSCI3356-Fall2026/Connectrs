@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-page">
+    <a class="profile-back" href="{% url 'student_profile' other.id %}">← Back to {{ other.first }}'s profile</a>
+
+    <section class="info-card">
+        <h2>Report {{ other.name }}</h2>
+        <p class="muted">Reports go to the Connectrs admins and are kept private. {{ other.first }} won't see who reported them.</p>
+
+        <form method="post" class="report-form">
+            {% csrf_token %}
+            <fieldset>
+                <legend>{{ form.reason.label }}</legend>
+                {{ form.reason }}
+                {{ form.reason.errors }}
+            </fieldset>
+
+            <label for="{{ form.details.id_for_label }}">{{ form.details.label }}</label>
+            {{ form.details }}
+            {{ form.details.errors }}
+
+            {% if not already_blocked %}
+            <label class="report-block">{{ form.also_block }} {{ form.also_block.label }}</label>
+            {% endif %}
+
+            <button type="submit" class="btn-primary">Send report</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
