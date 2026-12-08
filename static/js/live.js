@@ -16,12 +16,29 @@
 
     // Navbar badge: new requests and unread messages
     var liveUrl = body.dataset.liveUrl;
+    var eventRows = document.querySelectorAll("[data-event-chat]");
     function updateBadge(data) {
         var badge = document.getElementById("nav-alerts");
         if (!badge || !data) return;
         var total = data.pending_requests + data.unread_messages;
         badge.textContent = total;
         badge.hidden = total === 0;
+        var messagesTab = document.querySelector("[data-message-count]");
+        if (messagesTab) {
+            messagesTab.textContent = data.unread_messages;
+            messagesTab.hidden = !data.unread_messages;
+            messagesTab.setAttribute("aria-label", data.unread_messages + " unread");
+        }
+        if (data.event_chats) {
+            eventRows.forEach(function (row) {
+                var count = data.event_chats[row.dataset.eventChat] || 0;
+                var pill = row.querySelector(".dm-unread");
+                pill.textContent = count;
+                pill.setAttribute("aria-label", count + " unread");
+                pill.hidden = count === 0;
+                row.classList.toggle("is-unread", count > 0);
+            });
+        }
     }
 
     // Events, Home and event detail pages reload when events or RSVPs change
@@ -58,7 +75,7 @@
 
     function tick() {
         if (document.hidden) return;
-        if (liveUrl) getJSON(liveUrl).then(updateBadge);
+        if (liveUrl) getJSON(liveUrl + (eventRows.length ? "?event_chats=1" : "")).then(updateBadge);
         if (list && list.dataset.pollUrl) {
             getJSON(list.dataset.pollUrl + "?after=" + (list.dataset.last || 0)).then(appendMessages);
         }

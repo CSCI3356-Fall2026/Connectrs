@@ -35,11 +35,22 @@ def feed_items(me, limit):
     return items
 
 
+def unread_event_messages(user):
+    return EventMessage.objects.filter(event__in=event_conversations(user)).exclude(
+        author=user
+    ).exclude(read_by=user)
+
+
+def unread_message_count(user):
+    direct = Message.objects.filter(recipient=user, read_at__isnull=True).count()
+    return direct + unread_event_messages(user).count()
+
+
 def live_counts(user):
     """Pending requests and unread messages for one user."""
     return {
         "pending_requests": ConnectionRequest.objects.filter(to_user=user, status=Status.PENDING).count(),
-        "unread_messages": Message.objects.filter(recipient=user, read_at__isnull=True).count(),
+        "unread_messages": unread_message_count(user),
     }
 
 
@@ -140,8 +151,7 @@ def build_tabs(me, active, q=""):
         url = reverse("connections") + (f"?{urlencode(params)}" if params else "")
         tabs.append({"key": key, "label": label, "count": counts[key], "url": url, "active": key == active})
 
-    unread = Message.objects.filter(recipient=me, read_at__isnull=True).count()
-    return tabs, unread
+    return tabs, unread_message_count(me)
 
 
 # ---------- Connections page ----------
@@ -223,7 +233,11 @@ def activity(request):
 @login_required
 def live_status(request):
     """Small JSON summary the pages poll so counts update without a reload."""
-    return JsonResponse(live_counts(request.user))
+    counts = live_counts(request.user)
+    if request.GET.get("event_chats") == "1":
+        unread = unread_event_messages(request.user).values("event_id").annotate(total=Count("pk"))
+        counts["event_chats"] = {row["event_id"]: row["total"] for row in unread}
+    return JsonResponse(counts)
 
 
 @login_required
@@ -316,6 +330,15 @@ def event_bubble(message, user):
     }
 
 
+def mark_event_messages_read(messages, user):
+    # Record only messages delivered on this page or poll, including older pages.
+    receipts = EventMessage.read_by.through
+    receipts.objects.bulk_create([
+        receipts(eventmessage_id=m.pk, user_id=user.pk)
+        for m in messages if m.author_id != user.pk
+    ], ignore_conflicts=True)
+
+
 @login_required
 def event_thread_poll(request, event_id):
     event = get_object_or_404(event_conversations(request.user), pk=event_id)
@@ -324,6 +347,7 @@ def event_thread_poll(request, event_id):
     except ValueError:
         after = 0
     recent = event.chat_messages.filter(pk__gt=after).select_related("author").order_by("pk")[:100]
+    mark_event_messages_read(recent, request.user)
     return JsonResponse({"messages": [event_bubble(m, request.user) for m in recent]})
 
 
@@ -355,8 +379,6 @@ def inbox(request, user_id=None, event_id=None):
     if active_user:
         Message.objects.filter(sender=active_user, recipient=me, read_at__isnull=True).update(read_at=timezone.now())
         mark_messages_seen(me, active_user)
-
-    tabs, unread_total = build_tabs(me, active=None)
 
     # Left column: one conversation per accepted connection
     unread_by_sender = dict(
@@ -397,9 +419,13 @@ def inbox(request, user_id=None, event_id=None):
     if event:
         pages = Paginator(event.chat_messages.select_related("author").order_by("pk"), 40)
         history_page = pages.get_page(request.GET.get("page", pages.num_pages))
+        mark_event_messages_read(history_page, me)
         thread = [event_bubble(m, me) for m in history_page]
+    tabs, unread_total = build_tabs(me, active=None)
     latest = EventMessage.objects.filter(event_id=OuterRef("pk")).order_by("-pk")
+    unread = unread_event_messages(me).filter(event_id=OuterRef("pk")).values("event_id").annotate(n=Count("pk"))
     event_chats = eligible.annotate(
+        unread=Subquery(unread.values("n")[:1]),
         last_body=Subquery(latest.values("body")[:1]),
         last_post=Subquery(latest.values("created_at")[:1]),
     ).order_by("-last_post", "-date", "title")

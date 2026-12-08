@@ -20,13 +20,14 @@
                 {% if event_chats %}
                     <h2 class="dm-list-heading">Event chats</h2>
                     {% for e in event_chats %}
-                        <a href="{% url 'event_chat' e.pk %}" class="dm-convo{% if event.pk == e.pk %} is-active{% endif %}"
+                        <a href="{% url 'event_chat' e.pk %}" data-event-chat="{{ e.pk }}" class="dm-convo{% if event.pk == e.pk %} is-active{% endif %}{% if e.unread %} is-unread{% endif %}"
                            {% if event.pk == e.pk %}aria-current="page"{% endif %}>
                             <span class="conn-avatar conn-avatar--mint" aria-hidden="true">#</span>
                             <span class="dm-convo-text">
                                 <span class="conn-name">{{ e.title }}</span>
                                 <span class="dm-preview">{{ e.last_body|default:"Start the event conversation"|truncatechars:70 }}</span>
                             </span>
+                            <span class="dm-unread" aria-label="{{ e.unread|default:0 }} unread"{% if not e.unread %} hidden{% endif %}>{{ e.unread|default:0 }}</span>
                         </a>
                     {% endfor %}
                     <h2 class="dm-list-heading">Direct messages</h2>

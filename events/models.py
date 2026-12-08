@@ -220,6 +220,7 @@ class Payment(models.Model):
 
 
 class EventMessage(models.Model):
+    read_by = models.ManyToManyField(User, related_name="+", blank=True)
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="chat_messages")
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     body = models.TextField(max_length=2000)

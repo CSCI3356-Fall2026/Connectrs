@@ -434,3 +434,5 @@
 @media (max-width: 560px) { .activity-list { grid-template-columns: minmax(0, 1fr); } }
 
 .dm-list-heading { margin: 12px 16px 4px; font-size: 15px; }
+
+.conn-count[hidden], .dm-unread[hidden] { display: none; }
