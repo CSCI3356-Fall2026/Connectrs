@@ -10,6 +10,8 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from notifications.utils import mark_messages_seen
+
 from .feed import build_feed
 from .models import ConnectionRequest, Message
 
@@ -238,6 +240,7 @@ def thread_poll(request, user_id):
     Message.objects.filter(
         sender=other, recipient=me, read_at__isnull=True, id__in=[m.id for m in new]
     ).update(read_at=timezone.now())
+    mark_messages_seen(me, other)
     return JsonResponse({"messages": [
         {"id": m.id, "body": m.body, "mine": m.sender_id == me.id, "time": clock(m.created_at)}
         for m in new
@@ -317,6 +320,7 @@ def inbox(request, user_id=None):
 
     if active_user:
         Message.objects.filter(sender=active_user, recipient=me, read_at__isnull=True).update(read_at=timezone.now())
+        mark_messages_seen(me, active_user)
 
     tabs, unread_total = build_tabs(me, active=None)
 

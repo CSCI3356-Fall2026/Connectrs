@@ -1,3 +1,5 @@
+from django.utils import timezone
+
 from .models import Notification
 
 
@@ -16,3 +18,11 @@ def notify(recipient, kind, text, link="", actor=None):
 
 def unread_count(user):
     return Notification.objects.filter(recipient=user, read_at__isnull=True).count()
+
+
+
+def mark_messages_seen(user, sender):
+    """The user has read sender's messages, so mark that message notification read too."""
+    Notification.objects.filter(
+        recipient=user, actor=sender, kind=Notification.Kind.MESSAGE, read_at__isnull=True,
+    ).update(read_at=timezone.now())

@@ -137,3 +137,18 @@ class NotificationTests(TestCase):
             call_command("demo", user="me", stdout=open("/dev/null", "w"))
         texts = list(Notification.objects.filter(recipient=self.me).values_list("text", flat=True))
         self.assertEqual(len(texts), len(set(texts)))
+
+    
+    # ----- Reading a chat clears its notification -----
+
+    def test_opening_the_chat_clears_the_message_notification(self):
+        ConnectionRequest.objects.create(
+            from_user=self.casey, to_user=self.me, status=ConnectionRequest.Status.ACCEPTED
+        )
+        Message.objects.create(sender=self.casey, recipient=self.me, body="hi")
+        self.client.force_login(self.me)
+
+        self.client.get(reverse("thread", args=[self.casey.id]))
+
+        n = Notification.objects.get(recipient=self.me, kind=Kind.MESSAGE)
+        self.assertIsNotNone(n.read_at)
