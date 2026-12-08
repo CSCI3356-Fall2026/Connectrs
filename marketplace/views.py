@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from connections.models import ConnectionRequest
 from events.payments import cashapp_link, venmo_link
+from safety.models import Block
 
 from .forms import ListingForm
 from .models import Listing
@@ -28,6 +29,7 @@ def marketplace(request):
 
     # Sold items come off the board. Pending ones stay, marked, in case the sale falls through.
     qs = Listing.objects.exclude(status=Listing.SOLD).select_related("seller")
+    qs = qs.exclude(seller_id__in=Block.hidden_ids(request.user))
     if category != "all":
         qs = qs.filter(category=category.upper())
     if q:
@@ -102,6 +104,8 @@ def listing_detail(request, listing_id):
     # Sold listings are only visible to the two people in the sale
     if listing.status == Listing.SOLD and not (is_seller or is_buyer):
         raise Http404("This item has been sold.")
+    if not (is_seller or is_buyer) and Block.exists_between(request.user, listing.seller_id):
+        raise Http404
 
     # Buyer and seller need to be connected to message about pickup
     other = listing.buyer if is_seller else listing.seller
@@ -139,7 +143,11 @@ def listing_buy(request, listing_id):
     with transaction.atomic():
         # Lock the row so two people can't buy the same item at once
         listing = get_object_or_404(Listing.objects.select_for_update(), id=listing_id)
-        if listing.seller_id != request.user.id and listing.status == Listing.AVAILABLE:
+        if (
+            listing.seller_id != request.user.id
+            and listing.status == Listing.AVAILABLE
+            and not Block.exists_between(request.user, listing.seller_id)
+        ):
             listing.status = Listing.RESERVED
             listing.buyer = request.user
             listing.reserved_at = timezone.now()

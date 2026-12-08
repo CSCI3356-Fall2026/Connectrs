@@ -57,6 +57,7 @@
                             {% csrf_token %}
                             <button type="submit" class="btn-ghost">Log out</button>
                         </form>
+                        <a class="muted" href="{% url 'blocked_list' %}">Blocked people</a>
                     </div>
                 </div>
 

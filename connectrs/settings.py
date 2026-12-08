@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     'connections',
     'notifications',
     'marketplace',
+    'safety',
 ]
 
 MIDDLEWARE = [
