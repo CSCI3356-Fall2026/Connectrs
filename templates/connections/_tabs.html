@@ -7,7 +7,7 @@
         {% endfor %}
         <a href="{% url 'activity' %}" class="conn-tab{% if activity_active %} is-active{% endif %}"{% if activity_active %} aria-current="page"{% endif %}>Activity</a>
         <a href="{% url 'inbox' %}" class="conn-tab{% if messages_active %} is-active{% endif %}"{% if messages_active %} aria-current="page"{% endif %}>
-            Messages{% if unread_count %} <span class="conn-count conn-count--alert" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}
+            Messages <span data-message-count class="conn-count conn-count--alert" aria-label="{{ unread_count }} unread"{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</span>
         </a>
     </nav>
     <p class="conn-tagline">Boston College · Eagles, connected.</p>
