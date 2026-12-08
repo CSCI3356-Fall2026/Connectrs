@@ -1,0 +1,552 @@
+<title>Connectrs Class Diagram</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b1626;
+    --panel: #13233a;
+    --line: #2a4060;
+    --fg: #e0f2fe;
+    --muted: #94a3b8;
+    --field: #cbd5e1;
+    --type: #7dd3fc;
+    --amber: #fcd34d;
+    --edge: #64748b;
+    --accent: #3b82f6;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+  #app {
+    padding-block: 20px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    min-height: 100vh;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Header */
+  .top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; }
+  .title-block { display: flex; gap: 14px; align-items: center; min-width: 0; }
+  .logo-big { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #6366f1, #3b82f6); display: grid; place-items: center; flex: none; }
+  .logo-big svg { width: 22px; height: 22px; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0; font-weight: 700; text-wrap: balance; }
+  .sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .pill-badge { display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 999px; border: 1px solid #2f5a8a; color: #93c5fd; font-size: 12px; vertical-align: middle; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .filters button {
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
+  }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filters button[data-app="connections"] { color: #34d399; }
+  .filters button[data-app="events"] { color: #a78bfa; }
+  .filters button[data-app="marketplace"] { color: #f472b6; }
+  .filters button[data-app="clubs"] { color: #fb923c; }
+  .filters button[data-app="notifications"] { color: #fbbf24; }
+  .filters button[data-app="profiles"] { color: #38bdf8; }
+  .filters button[data-app="accounts"] { color: #60a5fa; }
+  .filters button[aria-pressed="true"] { color: #fff; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+  .search {
+    flex: 1 1 260px; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 12px; color: var(--fg);
+  }
+  .search::placeholder { color: var(--muted); }
+  .zoom { display: flex; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  .zoom button { background: transparent; border: 0; color: var(--fg); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 18px; }
+  .zoom button:hover { background: #1c3150; }
+  .zoom output { min-width: 52px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .reset { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 13px; color: var(--fg); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+  /* Stage */
+  .stage {
+    margin-top: 16px; height: 68vh; min-height: 420px; overflow: auto;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    background-image: radial-gradient(#1b2d47 1px, transparent 1px); background-size: 22px 22px;
+  }
+  .canvas { position: relative; transform-origin: 0 0; }
+  .canvas svg { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+
+  /* Cards */
+  .card {
+    position: absolute; width: 300px; z-index: 2;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: opacity .15s ease, border-color .15s ease;
+  }
+  .card:hover { border-color: #47648c; }
+  .card.dim { opacity: .18; }
+  .card.hit { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251, 191, 36, .35); }
+  .card header { display: flex; gap: 10px; align-items: flex-start; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(42, 64, 96, .7); }
+  .logo { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 12px; flex: none; }
+  .head-text { min-width: 0; flex: 1; }
+  .name { font-size: 14px; font-weight: 700; color: #fff; margin: 0; letter-spacing: -.01em; }
+  .app { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .desc { font-size: 11px; color: var(--muted); margin: 3px 0 0; line-height: 1.35; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 999px; border: 1px solid #2f5a8a; color: #93c5fd; white-space: nowrap; align-self: flex-start; }
+  .card section + section { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(42, 64, 96, .5); }
+  .lbl { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; margin-bottom: 6px; }
+  .lbl span { color: #64748b; font-weight: 400; letter-spacing: 0; text-transform: none; font-family: var(--mono); }
+  ul { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 11px; }
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+  .fn { color: #e2e8f0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .ft { color: var(--type); text-align: right; flex: none; max-width: 60%; }
+  .cons li { color: var(--amber); display: block; }
+  .rels li { color: #cbd5e1; display: block; font-size: 10.5px; }
+  .note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .note b { color: #fff; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px; }
+
+  /* Connections and labels */
+  .group {
+    position: absolute; z-index: 0; border: 1px dashed #2f6b5b; border-radius: 16px;
+    background: rgba(52, 211, 153, .04); pointer-events: none;
+  }
+  .group span {
+    position: absolute; left: 14px; top: 9px; font-family: var(--mono); font-size: 10px;
+    letter-spacing: .08em; color: #34d399;
+  }
+  .rel {
+    position: absolute; z-index: 1; transform: translate(-50%, -50%); white-space: nowrap;
+    background: var(--bg); border: 1px solid var(--line); color: #e0f2fe; font-size: 10.5px;
+    padding: 2px 7px; border-radius: 6px; pointer-events: none;
+  }
+  .card-n {
+    position: absolute; z-index: 1; transform: translate(-50%, -50%); font-family: var(--mono);
+    font-size: 10px; font-weight: 700; color: #cbd5e1; background: var(--bg); padding: 0 3px; pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .canvas.hide-labels .rel, .canvas.hide-labels .card-n { display: none; }
+
+  /* Legend */
+  .legend {
+    position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    width: min(360px, calc(100vw - 32px)); z-index: 10;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45); font-size: 12px;
+  }
+  .legend summary { cursor: pointer; padding: 12px 14px; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; list-style: none; }
+  .legend summary::-webkit-details-marker { display: none; }
+  .legend .body { padding: 0 14px 14px; }
+  .legend .row { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--field); }
+  .legend .line { width: 36px; height: 0; border-top: 2px solid var(--edge); flex: none; }
+  .legend .line.dash { border-top-style: dashed; }
+  .legend .note-box { margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--field); line-height: 1.5; }
+  .legend .note-box b { color: #7dd3fc; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 18px; }
+    .search { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  @media print { .toolbar, .filters, .legend .body { display: none; } }
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="title-block">
+      <div class="logo-big" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </div>
+      <div>
+        <h1>Connectrs: Full Site Class Diagram <span class="pill-badge">Django / Boston College</span></h1>
+        <p class="sub">Events, Marketplace, Clubs, Connections, Profiles, Notifications</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter by app">
+    <button type="button" data-app="all" aria-pressed="true">All Apps</button>
+    <button type="button" data-app="accounts" aria-pressed="false">accounts</button>
+    <button type="button" data-app="profiles" aria-pressed="false">profiles</button>
+    <button type="button" data-app="connections" aria-pressed="false">connections</button>
+    <button type="button" data-app="events" aria-pressed="false">events</button>
+    <button type="button" data-app="marketplace" aria-pressed="false">marketplace</button>
+    <button type="button" data-app="clubs" aria-pressed="false">clubs</button>
+    <button type="button" data-app="notifications" aria-pressed="false">notifications</button>
+  </div>
+
+  <div class="toolbar">
+    <input class="search" id="search" type="search" placeholder="Search model, field, or type..." aria-label="Search models and fields">
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <output id="zoom-pct" aria-live="polite">60%</output>
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+    <button type="button" class="reset" id="reset">Reset view</button>
+    <label class="reset" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="labels" checked> Show relationship labels</label>
+  </div>
+  <p class="hint">Scroll inside the diagram to pan. Use the zoom buttons or the search box to find a model.</p>
+
+  <div class="stage" id="stage">
+    <div class="canvas" id="canvas"></div>
+  </div>
+
+  <details class="legend" open>
+    <summary>Diagram legend &amp; architecture note</summary>
+    <div class="body">
+      <div class="row"><span class="line"></span> Solid line = relationship / foreign key</div>
+      <div class="row"><span class="line dash"></span> Dashed line = optional or variant link</div>
+      <div class="row">0..1 / 0..* / 1 = how many on each end</div>
+      <div class="note-box">
+        <b>Architecture note:</b> Google sign-in with bc.edu only. Events use one table with an event_type field. Club managers are regular users, not a separate login. Connections gate messages.
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  var APPS = {
+    accounts: "#3b82f6", profiles: "#38bdf8", connections: "#34d399", events: "#a78bfa",
+    marketplace: "#f472b6", clubs: "#fb923c", notifications: "#fbbf24"
+  };
+
+  var COLUMNS = [
+    ["User", "Profile", "Interest", "Tag"],
+    ["Event", "Rsvp", "Payment", "EventMessage"],
+    ["ConnectionRequest", "Message", "Listing", "Notification"],
+    ["Club", "ClubMembership", "ClubRequest", "ClubInvite"]
+  ];
+
+  var GROUPS = { connections: ["ConnectionRequest", "Message"] };
+
+  var CLASSES = {
+    User: {
+      app: "accounts", desc: "Core Django account for BC students",
+      fields: [["id", "BigAutoField (PK)"], ["username", "str"], ["email", "EmailField (@bc.edu)"], ["first_name", "str"], ["last_name", "str"], ["is_active", "bool"], ["date_joined", "datetime"]],
+      cons: ["unique(email)"], note: "Google sign-in with bc.edu only."
+    },
+    Profile: {
+      app: "profiles", desc: "Student profile and preferences",
+      fields: [["user_id", "OneToOneField(User)"], ["class_year", "int (1900-2100)"], ["major", "str"], ["second_major", "str (optional)"], ["bio", "text (max 500)"], ["photo", "ImageField (optional)"], ["venmo_username", "str (optional)"], ["cashapp_tag", "str (optional)"], ["push_notifications", "bool"], ["luggage_space_required", "bool"], ["conversation_level", "int (0 to 5)"]],
+      note: "Venmo and Cash App handles are used to settle rides."
+    },
+    Interest: {
+      app: "profiles", desc: "Interest tags on student profiles",
+      fields: [["id", "BigAutoField"], ["name", "str (max 40)"], ["category", "str (choices)"]],
+      cons: ["unique(category, name)"]
+    },
+    Tag: {
+      app: "events", desc: "Event categorization tag",
+      fields: [["id", "BigAutoField"], ["name", "str (max 24)"]],
+      cons: ["unique(name)"]
+    },
+    Event: {
+      app: "events", desc: "Rides, social events, and other events in one table", badge: "ONE TABLE",
+      fields: [["id", "BigAutoField"], ["title", "str (max 100)"], ["description", "text"], ["event_type", "str (choices)"], ["creator_id", "ForeignKey(User)"], ["club_id", "ForeignKey(Club, optional)"], ["date", "date"], ["time", "time"], ["origin", "str (optional)"], ["destination", "str (optional)"], ["location", "str (optional)"], ["ride_setting", "str (choices)"], ["price_per_person", "decimal (optional)"], ["created_at", "datetime"]],
+      note: "Ride fields are optional. Ride and social events share one page and chat."
+    },
+    Rsvp: {
+      app: "events", desc: "A student's response to an event",
+      fields: [["id", "BigAutoField"], ["event_id", "ForeignKey(Event)"], ["user_id", "ForeignKey(User)"], ["status", "GOING | WAITLIST"], ["seats_offered", "int (0 to 8)"], ["created_at", "datetime"]],
+      cons: ["unique(event, user)"]
+    },
+    Payment: {
+      app: "events", desc: "Record that a rider paid their share",
+      fields: [["id", "BigAutoField"], ["event_id", "ForeignKey(Event)"], ["payer_id", "ForeignKey(User)"], ["marked_by_id", "ForeignKey(User)"], ["created_at", "datetime"]],
+      cons: ["unique(event, payer)"], note: "Connectrs never handles money. Paid is self-reported."
+    },
+    EventMessage: {
+      app: "events", desc: "Group chat message on an event",
+      fields: [["id", "BigAutoField"], ["event_id", "ForeignKey(Event)"], ["author_id", "ForeignKey(User)"], ["body", "text (max 2000)"], ["read_by", "ManyToManyField(User)"], ["created_at", "datetime"]]
+    },
+    ConnectionRequest: {
+      app: "connections", desc: "Connection request between two students",
+      fields: [["id", "BigAutoField"], ["from_user_id", "ForeignKey(User)"], ["to_user_id", "ForeignKey(User)"], ["status", "pending | accepted | declined"], ["created_at", "datetime"], ["responded_at", "datetime (optional)"]],
+      cons: ["unique(from_user, to_user)", "no self connection"], note: "Recipient accepts or declines. Sender can cancel."
+    },
+    Message: {
+      app: "connections", desc: "Direct message between connected students",
+      fields: [["id", "BigAutoField"], ["sender_id", "ForeignKey(User)"], ["recipient_id", "ForeignKey(User)"], ["body", "text (max 2000)"], ["created_at", "datetime"], ["read_at", "datetime (optional)"]],
+      note: "Threads open only between accepted connections."
+    },
+    Listing: {
+      app: "marketplace", desc: "Item for sale", badge: "MARKETPLACE",
+      fields: [["id", "BigAutoField"], ["seller_id", "ForeignKey(User)"], ["buyer_id", "ForeignKey(User, optional)"], ["title", "str (max 100)"], ["description", "text (max 2000)"], ["price", "decimal"], ["category", "str (choices)"], ["condition", "str (choices)"], ["status", "AVAILABLE | RESERVED | SOLD"], ["created_at", "datetime"], ["reserved_at", "datetime (optional)"], ["sold_at", "datetime (optional)"]]
+    },
+    Notification: {
+      app: "notifications", desc: "In-app notification for a student",
+      fields: [["id", "BigAutoField"], ["recipient_id", "ForeignKey(User)"], ["actor_id", "ForeignKey(User, optional)"], ["kind", "str (choices)"], ["text", "str (max 200)"], ["link", "str (optional)"], ["created_at", "datetime"], ["read_at", "datetime (optional)"]]
+    },
+    Club: {
+      app: "clubs", desc: "Student club with managers and members",
+      fields: [["id", "BigAutoField"], ["name", "str (max 100)"], ["status", "PENDING | ACTIVE"], ["join_policy", "OPEN | REQUEST"], ["bio", "text (optional)"], ["photo", "ImageField (optional)"], ["managers", "ManyToManyField(User)"], ["created_at", "datetime"]],
+      cons: ["unique(name)"], note: "Managers are users. They do not point to Profile."
+    },
+    ClubMembership: {
+      app: "clubs", desc: "A student's membership or join request",
+      fields: [["id", "BigAutoField"], ["club_id", "ForeignKey(Club)"], ["user_id", "ForeignKey(User)"], ["status", "MEMBER | REQUESTED"], ["created_at", "datetime"]],
+      cons: ["unique(club, user)"]
+    },
+    ClubRequest: {
+      app: "clubs", desc: "Request to create a new club",
+      fields: [["id", "BigAutoField"], ["requester_id", "ForeignKey(User)"], ["club_name", "str (max 100)"], ["explanation", "text (max 1000, optional)"], ["club_id", "OneToOneField(Club, optional)"], ["status", "str (choices)"], ["created_at", "datetime"], ["decided_at", "datetime (optional)"], ["decided_by_id", "ForeignKey(User, optional)"]]
+    },
+    ClubInvite: {
+      app: "clubs", desc: "Invitation to become a club manager",
+      fields: [["id", "BigAutoField"], ["club_id", "ForeignKey(Club)"], ["invited_user_id", "ForeignKey(User)"], ["invited_by_id", "ForeignKey(User, optional)"], ["created_at", "datetime"]],
+      cons: ["unique(club, invited_user)"]
+    }
+  };
+
+  // [from, to, label, cardinality at from, cardinality at to, dashed?]
+  var REL = [
+    ["User", "Profile", "profile", "1", "1", false],
+    ["Profile", "Interest", "interests", "0..*", "0..*", false],
+    ["Event", "Tag", "tags", "0..*", "0..*", false],
+    ["User", "Event", "creator", "1", "0..*", false],
+    ["Club", "Event", "club", "0..1", "0..*", true],
+    ["Event", "Rsvp", "rsvps", "1", "0..*", false],
+    ["User", "Rsvp", "user", "1", "0..*", false],
+    ["Event", "Payment", "payments", "1", "0..*", false],
+    ["User", "Payment", "payer", "1", "0..*", false],
+    ["Event", "EventMessage", "chat", "1", "0..*", false],
+    ["User", "EventMessage", "author", "1", "0..*", false],
+    ["User", "EventMessage", "read_by", "0..*", "0..*", true],
+    ["User", "ConnectionRequest", "from_user", "1", "0..*", false],
+    ["User", "ConnectionRequest", "to_user", "1", "0..*", false],
+    ["User", "Message", "sender", "1", "0..*", false],
+    ["User", "Message", "recipient", "1", "0..*", false],
+    ["Club", "User", "managers", "0..*", "0..*", false],
+    ["Club", "ClubMembership", "memberships", "1", "0..*", false],
+    ["User", "ClubMembership", "user", "1", "0..*", false],
+    ["User", "ClubRequest", "requester", "1", "0..*", false],
+    ["Club", "ClubRequest", "club", "1", "0..1", true],
+    ["Club", "ClubInvite", "invites", "1", "0..*", false],
+    ["User", "ClubInvite", "invited_user", "1", "0..*", false],
+    ["User", "Listing", "seller", "1", "0..*", false],
+    ["User", "Listing", "buyer", "0..1", "0..*", true],
+    ["User", "Notification", "recipient", "1", "0..*", false],
+    ["User", "Notification", "actor", "0..1", "0..*", true]
+  ];
+
+  var canvas = document.getElementById("canvas");
+  var stage = document.getElementById("stage");
+  var cards = {};
+  var state = { app: "all", q: "", zoom: 0.6 };
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function relBullets(id) {
+    var out = [];
+    REL.forEach(function (r) {
+      if (r[0] === id) out.push(r[2] + " -> " + r[1] + " (" + r[3] + " to " + r[4] + ")");
+      else if (r[1] === id) out.push(r[2] + " <- " + r[0] + " (" + r[4] + " to " + r[3] + ")");
+    });
+    return out;
+  }
+
+  function buildCard(id) {
+    var c = CLASSES[id];
+    var el = document.createElement("article");
+    el.className = "card";
+    el.dataset.app = c.app;
+    el.dataset.id = id;
+    el.setAttribute("aria-label", id);
+
+    var fieldRows = c.fields.map(function (f) {
+      return '<li><span class="fn">' + esc(f[0]) + '</span><span class="ft">' + esc(f[1]) + "</span></li>";
+    }).join("");
+
+    var html = '<header><span class="logo" style="background:' + APPS[c.app] + '">' + id.charAt(0) + '</span>' +
+      '<div class="head-text"><h3 class="name">' + esc(id) + ' <span class="app">(' + esc(c.app) + " app)</span></h3>" +
+      '<p class="desc">' + esc(c.desc) + "</p></div>" +
+      (c.badge ? '<span class="badge">' + esc(c.badge) + "</span>" : "") + "</header>";
+
+    html += '<section><div class="lbl">Fields <span>' + c.fields.length + " fields</span></div><ul>" + fieldRows + "</ul></section>";
+
+    if (c.cons && c.cons.length) {
+      html += '<section><div class="lbl">Constraint</div><ul class="cons">' +
+        c.cons.map(function (k) { return "<li>&bull; " + esc(k) + "</li>"; }).join("") + "</ul></section>";
+    }
+
+    var rels = relBullets(id);
+    if (rels.length) {
+      html += '<section><div class="lbl">Relationships</div><ul class="rels">' +
+        rels.map(function (t) { return "<li>&bull; " + esc(t) + "</li>"; }).join("") + "</ul></section>";
+    }
+
+    if (c.note) {
+      html += '<section class="note"><b>Note:</b>' + esc(c.note) + "</section>";
+    }
+
+    el.innerHTML = html;
+    el.dataset.search = (id + " " + c.fields.map(function (f) { return f[0] + " " + f[1]; }).join(" ")).toLowerCase();
+    return el;
+  }
+
+  // Build cards
+  Object.keys(CLASSES).forEach(function (id) {
+    cards[id] = buildCard(id);
+    canvas.appendChild(cards[id]);
+  });
+
+  // Layout: columns of cards, measured after insertion
+  var W = 300, GAP = 80, PAD = 40, STACK = 36;
+  var groupBox = null;
+
+  function layout() {
+    canvas.style.zoom = "1";
+    var maxY = 0;
+    COLUMNS.forEach(function (col, ci) {
+      var y = PAD;
+      col.forEach(function (id) {
+        var el = cards[id];
+        el.style.left = (PAD + ci * (W + GAP)) + "px";
+        el.style.top = y + "px";
+        y += el.offsetHeight + STACK;
+      });
+      if (y > maxY) maxY = y;
+    });
+    var width = PAD * 2 + 4 * W + 3 * GAP;
+    canvas.style.width = width + "px";
+    canvas.style.height = (maxY + PAD) + "px";
+    drawGroups();
+    drawLinks();
+    canvas.style.zoom = String(state.zoom);
+  }
+
+  function drawGroups() {
+    if (groupBox) groupBox.remove();
+    var ids = GROUPS.connections;
+    var left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    ids.forEach(function (id) {
+      var el = cards[id];
+      left = Math.min(left, el.offsetLeft);
+      top = Math.min(top, el.offsetTop);
+      right = Math.max(right, el.offsetLeft + el.offsetWidth);
+      bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+    });
+    groupBox = document.createElement("div");
+    groupBox.className = "group";
+    groupBox.style.left = (left - 14) + "px";
+    groupBox.style.top = (top - 30) + "px";
+    groupBox.style.width = (right - left + 28) + "px";
+    groupBox.style.height = (bottom - top + 44) + "px";
+    groupBox.innerHTML = "<span>CONNECTIONS APP SUBSYSTEM</span>";
+    canvas.insertBefore(groupBox, canvas.firstChild);
+  }
+
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = null;
+  var labelEls = [];
+
+  function center(el) {
+    return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2, w: el.offsetWidth / 2, h: el.offsetHeight / 2 };
+  }
+
+  // Distance along v from the center of a box to its edge
+  function edgeScale(box, vx, vy) {
+    var sx = vx !== 0 ? box.w / Math.abs(vx) : Infinity;
+    var sy = vy !== 0 ? box.h / Math.abs(vy) : Infinity;
+    return Math.min(sx, sy);
+  }
+
+  function drawLinks() {
+    if (svg) svg.remove();
+    labelEls.forEach(function (n) { n.remove(); });
+    labelEls = [];
+
+    svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", canvas.offsetWidth);
+    svg.setAttribute("height", canvas.offsetHeight);
+    svg.setAttribute("aria-hidden", "true");
+    var defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = '<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>';
+    svg.appendChild(defs);
+    canvas.insertBefore(svg, canvas.firstChild);
+
+    REL.forEach(function (r) {
+      var A = cards[r[0]], B = cards[r[1]];
+      if (!A || !B) return;
+      var a = center(A), b = center(B);
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var sa = edgeScale(a, dx, dy), sb = edgeScale(b, dx, dy);
+      var x1 = a.x + dx * sa, y1 = a.y + dy * sa;
+      var x2 = b.x - dx * sb, y2 = b.y - dy * sb;
+
+      var line = document.createElementNS(NS, "line");
+      line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+      line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+      line.setAttribute("stroke", "#64748b");
+      line.setAttribute("stroke-width", "1.8");
+      line.setAttribute("marker-end", "url(#ah)");
+      if (r[5]) line.setAttribute("stroke-dasharray", "6,5");
+      svg.appendChild(line);
+
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      addLabel("rel", r[2], mx, my);
+      addLabel("card-n", r[3], x1 + (x2 - x1) * 0.12, y1 + (y2 - y1) * 0.12);
+      addLabel("card-n", r[4], x1 + (x2 - x1) * 0.88, y1 + (y2 - y1) * 0.88);
+    });
+  }
+
+  function addLabel(cls, text, x, y) {
+    var d = document.createElement("div");
+    d.className = cls;
+    d.textContent = text;
+    d.style.left = x + "px";
+    d.style.top = y + "px";
+    canvas.appendChild(d);
+    labelEls.push(d);
+  }
+
+  function applyFilters() {
+    var q = state.q.trim().toLowerCase();
+    Object.keys(cards).forEach(function (id) {
+      var el = cards[id];
+      var appOk = state.app === "all" || el.dataset.app === state.app;
+      var qOk = !q || el.dataset.search.indexOf(q) !== -1;
+      el.classList.toggle("dim", !(appOk && qOk));
+      el.classList.toggle("hit", !!q && appOk && qOk);
+    });
+  }
+
+  document.querySelectorAll(".filters button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.app = btn.dataset.app;
+      document.querySelectorAll(".filters button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      applyFilters();
+    });
+  });
+
+  document.getElementById("search").addEventListener("input", function (e) {
+    state.q = e.target.value;
+    applyFilters();
+  });
+
+  function setZoom(z) {
+    state.zoom = Math.max(0.3, Math.min(1.2, Math.round(z * 10) / 10));
+    canvas.style.zoom = String(state.zoom);
+    document.getElementById("zoom-pct").textContent = Math.round(state.zoom * 100) + "%";
+  }
+
+  document.getElementById("zoom-in").addEventListener("click", function () { setZoom(state.zoom + 0.1); });
+  document.getElementById("zoom-out").addEventListener("click", function () { setZoom(state.zoom - 0.1); });
+  document.getElementById("reset").addEventListener("click", function () {
+    setZoom(0.6);
+    stage.scrollTo({ left: 0, top: 0 });
+  });
+  document.getElementById("labels").addEventListener("change", function (e) {
+    canvas.classList.toggle("hide-labels", !e.target.checked);
+  });
+
+  layout();
+  setZoom(state.zoom);
+  window.addEventListener("resize", function () { layout(); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { layout(); });
+  }
+})();
+</script>
